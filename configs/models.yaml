@@ -1,0 +1,29 @@
+models:
+  - id: bge_small_zh_v15
+    task: embedding
+    backend: onnxruntime
+    path: models/bge-small-zh-v1.5/model_quantized.onnx
+    dim: 768
+    normalize: true
+  - id: intent_heuristic_v1
+    task: intent
+    backend: bge-hybrid
+    path: models/bge-small-zh-v1.5/model_quantized.onnx
+    labels:
+      - turn_on_light
+      - adjust_ac
+      - open_curtain
+      - control_tv
+      - play_music
+      - set_medication
+      - query_record
+      - emergency_call
+      - smalltalk
+  - id: sensevoice_asr_v1
+    task: asr
+    backend: funasr-onnx
+    path: models/sensevoice-small-onnx-quant/model_quant.onnx
+  - id: fall_v1
+    task: fall
+    backend: ultralytics
+    path: models/fall_v1/yolov8n-pose.pt

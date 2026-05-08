@@ -1,0 +1,79 @@
+services:
+  model-service:
+    build:
+      context: .
+      dockerfile: docker/python/Dockerfile
+    environment:
+      MODELS_YAML: /app/configs/models.yaml
+      JAVA_BASE_URL: http://agent-service:8081
+      FALL_ONNX_PROVIDERS: ${FALL_ONNX_PROVIDERS:-CPUExecutionProvider}
+      INTENT_ONNX_PROVIDERS: ${INTENT_ONNX_PROVIDERS:-CPUExecutionProvider}
+      BGE_ONNX_PROVIDERS: ${BGE_ONNX_PROVIDERS:-CPUExecutionProvider}
+      SHERPA_TTS_PROVIDER: ${SHERPA_TTS_PROVIDER:-cpu}
+      SHERPA_TTS_SUBPROCESS: ${SHERPA_TTS_SUBPROCESS:-0}
+      RUNTIME_USE_MOCK_AUDIO: ${RUNTIME_USE_MOCK_AUDIO:-1}
+      PYTHONUNBUFFERED: "1"
+      DATA_DIR: /var/lib/elderly-care
+    volumes:
+      - ./configs:/app/configs:ro
+      - ./models:/app/models:ro
+      - ./var/lib/elderly-care:/var/lib/elderly-care
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 20s
+    restart: unless-stopped
+
+  agent-service:
+    build:
+      context: .
+      dockerfile: docker/java/Dockerfile
+    depends_on:
+      model-service:
+        condition: service_healthy
+    environment:
+      MODEL_SERVICE_BASE_URL: http://model-service:8000
+      DATA_DIR: /var/lib/elderly-care
+      JAVA_OPTS: ${JAVA_OPTS:--Xms256m -Xmx768m}
+      SERVER_PORT: "8081"
+    volumes:
+      - ./configs:/app/configs:ro
+      - ./var/lib/elderly-care:/var/lib/elderly-care
+    ports:
+      - "8081:8081"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 24
+      start_period: 30s
+    restart: unless-stopped
+
+  frontend-proxy:
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+    depends_on:
+      model-service:
+        condition: service_healthy
+      agent-service:
+        condition: service_healthy
+    environment:
+      FRONTEND_DIR: /app/frontend
+      MODEL_SERVICE_BASE: http://model-service:8000
+      JAVA_SERVICE_BASE: http://agent-service:8081
+      FRONTEND_PROXY_HOST: 0.0.0.0
+      FRONTEND_PROXY_PORT: "8080"
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/proxy/runtime-status', timeout=5)"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 10s
+    restart: unless-stopped

@@ -1,0 +1,7 @@
+/data/*
+/models/*
+/simulate/*
+/var/*
+/.vscode/*
+__pycache__/
+/docs/*

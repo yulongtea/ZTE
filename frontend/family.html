@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>家属助手 · 兴享智家</title>
+    <style>
+        :root {
+            --paper: #f3efe6;
+            --paper-deep: #e8e0d0;
+            --panel: rgba(255, 251, 245, 0.82);
+            --panel-strong: rgba(249, 245, 237, 0.96);
+            --ink: #16202d;
+            --muted: #607084;
+            --line: rgba(22, 32, 45, 0.12);
+            --line-strong: rgba(22, 32, 45, 0.18);
+            --brand: #2453d4;
+            --brand-strong: #163ca7;
+            --brand-soft: rgba(36, 83, 212, 0.08);
+            --warm: #c26b2c;
+            --ok: #1f7a55;
+            --warn: #a96419;
+            --alert: #b5443c;
+            --shadow: 0 28px 80px rgba(16, 24, 40, 0.12);
+            --radius-xl: 30px;
+            --radius-lg: 22px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+            --serif: "STSong", "Songti SC", "Noto Serif CJK SC", serif;
+            --sans: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--ink);
+            font-family: var(--sans);
+            background:
+                radial-gradient(circle at 8% 12%, rgba(36, 83, 212, 0.16), transparent 22%),
+                radial-gradient(circle at 92% 18%, rgba(194, 107, 44, 0.12), transparent 20%),
+                linear-gradient(180deg, #f8f5ef 0%, #efe8dc 55%, #e8dfd1 100%);
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.14) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.12) 1px, transparent 1px);
+            background-size: 26px 26px;
+            mask-image: linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0.12));
+            opacity: 0.28;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        button, textarea, input { font: inherit; }
+
+        .page-shell {
+            width: min(1380px, calc(100vw - 28px));
+            margin: 0 auto;
+            padding: 22px 0 28px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 16px 18px;
+            border: 1px solid rgba(255,255,255,0.66);
+            background: rgba(255, 252, 247, 0.72);
+            backdrop-filter: blur(16px);
+            border-radius: 999px;
+            box-shadow: 0 12px 38px rgba(18, 28, 45, 0.08);
+            margin-bottom: 22px;
+            position: sticky;
+            top: 14px;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .brand-mark {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: white;
+            background: linear-gradient(135deg, var(--brand), #3d6aff 60%, #7ea3ff);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+        }
+
+        .brand-copy h1 {
+            margin: 0;
+            font-size: 20px;
+            font-family: var(--serif);
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .brand-copy p {
+            margin: 3px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .nav a {
+            padding: 9px 14px;
+            border-radius: 999px;
+            color: var(--muted);
+            transition: 180ms ease;
+        }
+
+        .nav a:hover {
+            color: var(--brand-strong);
+            background: rgba(36, 83, 212, 0.08);
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.08fr 0.92fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .hero-card,
+        .panel,
+        .side-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--radius-xl);
+            border: 1px solid rgba(255,255,255,0.72);
+            background: var(--panel);
+            backdrop-filter: blur(14px);
+            box-shadow: var(--shadow);
+        }
+
+        .hero-card {
+            padding: 30px 32px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(36, 83, 212, 0.1);
+            color: var(--brand-strong);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+
+        .hero-card h2 {
+            margin: 18px 0 14px;
+            font-family: var(--serif);
+            font-size: clamp(34px, 4vw, 56px);
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+        }
+
+        .hero-card p {
+            margin: 0;
+            max-width: 92%;
+            font-size: 16px;
+            line-height: 1.8;
+            color: #39475b;
+        }
+
+        .hero-note {
+            margin-top: 22px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .note-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            color: var(--muted);
+            background: rgba(255,255,255,0.6);
+            border: 1px solid rgba(22, 32, 45, 0.08);
+        }
+
+        .hero-side {
+            padding: 26px;
+            background:
+                linear-gradient(180deg, rgba(18, 28, 54, 0.96), rgba(20, 30, 60, 0.92)),
+                radial-gradient(circle at 20% 10%, rgba(126, 163, 255, 0.28), transparent 24%);
+            color: #edf3ff;
+        }
+
+        .hero-side h3 {
+            margin: 0 0 8px;
+            font-size: 24px;
+            font-family: var(--serif);
+        }
+
+        .hero-side p {
+            margin: 0;
+            color: rgba(237,243,255,0.8);
+            line-height: 1.7;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .hero-metric {
+            padding: 16px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .hero-metric strong {
+            display: block;
+            font-size: 26px;
+            margin-bottom: 6px;
+        }
+
+        .hero-metric span {
+            font-size: 13px;
+            line-height: 1.6;
+            color: rgba(237,243,255,0.76);
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .panel {
+            padding: 24px;
+        }
+
+        .assistant-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .assistant-head h3,
+        .side-card h3 {
+            margin: 0;
+            font-size: 24px;
+            font-family: var(--serif);
+        }
+
+        .assistant-head p,
+        .side-card p,
+        .muted {
+            color: var(--muted);
+            margin: 6px 0 0;
+            line-height: 1.7;
+        }
+
+        .status-stack {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 34px;
+            padding: 0 12px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .pill.neutral { background: rgba(22,32,45,0.06); color: var(--muted); border-color: rgba(22,32,45,0.08); }
+        .pill.ok { background: rgba(31,122,85,0.12); color: var(--ok); border-color: rgba(31,122,85,0.18); }
+        .pill.warn { background: rgba(169,100,25,0.12); color: var(--warn); border-color: rgba(169,100,25,0.18); }
+        .pill.alert { background: rgba(181,68,60,0.12); color: var(--alert); border-color: rgba(181,68,60,0.18); }
+        .pill.cloud { background: rgba(36,83,212,0.1); color: var(--brand-strong); border-color: rgba(36,83,212,0.18); }
+
+        .identity-strip {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .field {
+            display: grid;
+            gap: 8px;
+        }
+
+        .field label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #506074;
+            font-weight: 700;
+        }
+
+        .field input,
+        .composer textarea {
+            width: 100%;
+            border: 1px solid rgba(22,32,45,0.1);
+            background: rgba(255,255,255,0.7);
+            border-radius: 16px;
+            outline: none;
+            color: var(--ink);
+            transition: 180ms ease;
+        }
+
+        .field input {
+            min-height: 48px;
+            padding: 0 14px;
+        }
+
+        .field input:focus,
+        .composer textarea:focus {
+            border-color: rgba(36,83,212,0.42);
+            box-shadow: 0 0 0 4px rgba(36,83,212,0.08);
+            background: rgba(255,255,255,0.94);
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .chip {
+            border: 1px solid rgba(36,83,212,0.12);
+            background: rgba(255,255,255,0.64);
+            color: var(--brand-strong);
+            border-radius: 999px;
+            padding: 10px 14px;
+            cursor: pointer;
+            transition: 180ms ease;
+        }
+
+        .chip:hover {
+            transform: translateY(-1px);
+            background: rgba(36,83,212,0.08);
+        }
+
+        .thread {
+            min-height: 480px;
+            max-height: 820px;
+            overflow: auto;
+            padding: 18px;
+            border-radius: 24px;
+            background:
+                linear-gradient(180deg, rgba(255,255,255,0.72), rgba(249,245,237,0.92)),
+                linear-gradient(135deg, rgba(36,83,212,0.05), transparent);
+            border: 1px solid rgba(22,32,45,0.08);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.72);
+        }
+
+        .message {
+            max-width: 86%;
+            margin-bottom: 14px;
+            animation: riseIn 240ms ease;
+        }
+
+        .message.user { margin-left: auto; }
+        .message.assistant,
+        .message.system,
+        .message.tool { margin-right: auto; }
+
+        .message .meta {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 6px;
+            padding: 0 6px;
+        }
+
+        .bubble {
+            border-radius: 22px;
+            padding: 14px 16px;
+            line-height: 1.78;
+            font-size: 15px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+            border: 1px solid rgba(22,32,45,0.07);
+        }
+
+        .user .bubble {
+            background: linear-gradient(135deg, var(--brand), #3b69eb);
+            color: white;
+            border-color: rgba(36,83,212,0.38);
+        }
+
+        .assistant .bubble {
+            background: rgba(255,255,255,0.9);
+            color: var(--ink);
+        }
+
+        .system .bubble {
+            background: rgba(194,107,44,0.08);
+            border-color: rgba(194,107,44,0.2);
+            color: #704112;
+        }
+
+        .tool .bubble {
+            background: rgba(31,122,85,0.1);
+            border-color: rgba(31,122,85,0.18);
+            color: #14543b;
+        }
+
+        .composer {
+            margin-top: 18px;
+            padding: 16px;
+            border-radius: 24px;
+            border: 1px solid rgba(22,32,45,0.08);
+            background: rgba(255,255,255,0.56);
+        }
+
+        .composer textarea {
+            min-height: 110px;
+            resize: vertical;
+            padding: 14px 16px;
+        }
+
+        .composer-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .composer-note {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .button {
+            min-height: 46px;
+            padding: 0 16px;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: 180ms ease;
+        }
+
+        .button.primary {
+            color: #fff;
+            background: linear-gradient(135deg, var(--brand), #436bf0);
+            box-shadow: 0 16px 34px rgba(36, 83, 212, 0.22);
+        }
+
+        .button.secondary {
+            color: var(--ink);
+            background: rgba(255,255,255,0.78);
+            border: 1px solid rgba(22,32,45,0.08);
+        }
+
+        .button.ghost {
+            color: var(--brand-strong);
+            background: rgba(36,83,212,0.08);
+        }
+
+        .button:hover { transform: translateY(-1px); }
+        .button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        .sidebar {
+            display: grid;
+            gap: 16px;
+        }
+
+        .side-card {
+            padding: 22px;
+        }
+
+        .side-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .summary-box,
+        .mood-box,
+        .reminder-item,
+        .risk-item,
+        .highlight-item,
+        .trace-box,
+        .delivery-card {
+            border-radius: 18px;
+            border: 1px solid rgba(22,32,45,0.08);
+            background: rgba(255,255,255,0.68);
+            padding: 14px 15px;
+        }
+
+        .summary-box strong,
+        .mood-box strong,
+        .trace-box strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #58667a;
+        }
+
+        .summary-box p,
+        .mood-box p,
+        .trace-box p { margin: 0; line-height: 1.75; color: #334155; }
+
+        .delivery-card {
+            background:
+                linear-gradient(180deg, rgba(237,244,255,0.98), rgba(248,251,255,0.95)),
+                linear-gradient(135deg, rgba(36,83,212,0.08), transparent);
+            border-color: rgba(36,83,212,0.14);
+        }
+
+        .delivery-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .delivery-title {
+            font-weight: 800;
+            color: #213350;
+        }
+
+        .delivery-meta {
+            color: #5f7288;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .delivery-line + .delivery-line {
+            margin-top: 8px;
+        }
+
+        .delivery-label {
+            display: block;
+            margin-bottom: 3px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #5e6f86;
+        }
+
+        .stack {
+            display: grid;
+            gap: 10px;
+        }
+
+        .reminder-item,
+        .risk-item,
+        .highlight-item {
+            display: grid;
+            gap: 8px;
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .item-title {
+            font-weight: 700;
+            color: #223047;
+        }
+
+        .item-meta {
+            color: #66768b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .inline-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            min-height: 28px;
+            padding: 0 10px;
+            border-radius: 999px;
+            background: rgba(22,32,45,0.06);
+            color: #516173;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .tag.good { background: rgba(31,122,85,0.12); color: var(--ok); }
+        .tag.warn { background: rgba(169,100,25,0.12); color: var(--warn); }
+        .tag.alert { background: rgba(181,68,60,0.12); color: var(--alert); }
+        .tag.info { background: rgba(36,83,212,0.1); color: var(--brand-strong); }
+
+        .empty {
+            padding: 14px 0;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .refresh-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .footer-note {
+            margin-top: 18px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+            text-align: right;
+        }
+
+        @keyframes riseIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 1100px) {
+            .hero,
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+            .thread { max-height: none; }
+        }
+
+        @media (max-width: 720px) {
+            .page-shell { width: min(100vw - 18px, 100%); padding-top: 14px; }
+            .topbar {
+                position: static;
+                border-radius: 28px;
+                padding: 16px;
+            }
+            .nav { justify-content: flex-start; }
+            .hero-card,
+            .hero-side,
+            .panel,
+            .side-card { padding: 18px; }
+            .identity-strip { grid-template-columns: 1fr; }
+            .composer-foot,
+            .refresh-row,
+            .item-row,
+            .assistant-head,
+            .side-head {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .status-stack { justify-content: flex-start; }
+            .actions { justify-content: stretch; }
+            .actions .button { width: 100%; }
+            .message { max-width: 94%; }
+        }
+    </style>
+</head>
+<body>
+<div class="page-shell">
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-mark">亲</div>
+            <div class="brand-copy">
+                <h1>家属助手</h1>
+                <p>围绕老人近况、提醒与陪伴沟通的单线程服务助手</p>
+            </div>
+        </div>
+        <nav class="nav">
+            <a href="/index.html">老人端主页</a>
+            <a href="/admin.html">管理后台</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-card">
+            <span class="eyebrow">Family Companion Console</span>
+            <h2>把“最近怎么样”变成一眼可见、随时能问、立刻能转达。</h2>
+            <p>
+                这里不是冷冰冰的运维面板，而是给家属使用的陪伴助手。它会读取本地现有聊天、提醒、风险记录，
+                先在端侧整理事实、对人名地名账号等做脱敏，再交给云端生成更自然的近况摘要；当您需要时，也能直接替您把一句话转达到老人端并本地播报。
+            </p>
+            <div class="hero-note">
+                <span class="note-pill">端侧取数与脱敏，云端负责摘要润色</span>
+                <span class="note-pill">提醒管理与老人端运行时联动</span>
+                <span class="note-pill">家属转达会进入老人端对话与 TTS</span>
+            </div>
+        </div>
+        <div class="hero-side">
+            <h3>这页适合做什么</h3>
+            <p>看老人最近的聊天气氛，查提醒是不是还在，远程补一句关心，或者直接让系统替您加一个提醒。</p>
+            <div class="hero-grid">
+                <div class="hero-metric">
+                    <strong>近况</strong>
+                    <span>基于最近会话、提醒和风险事件，端侧脱敏后交给云端生成更自然的家属摘要。</span>
+                </div>
+                <div class="hero-metric">
+                    <strong>转达</strong>
+                    <span>给老人发送一句本地播报的话，写入会话痕迹，并在家属页展示送达回执。</span>
+                </div>
+                <div class="hero-metric">
+                    <strong>提醒</strong>
+                    <span>直接查看、添加、取消提醒，变更会同步到本地运行时队列。</span>
+                </div>
+                <div class="hero-metric">
+                    <strong>陪伴</strong>
+                    <span>关注的是最近状态和情绪起伏，让家属更容易跟进而不是被动等待。</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="workspace">
+        <div class="panel">
+            <div class="assistant-head">
+                <div>
+                    <h3>家属对话助手</h3>
+                    <p>您可以直接问“老人最近怎么样”“看看最近聊天”，系统会在端侧取数、脱敏后生成摘要；也可以让我帮您给老人加提醒，或者把一句关心的话转达到老人端并播报。</p>
+                </div>
+                <div class="status-stack">
+                    <span class="pill neutral" id="serviceStatusPill">准备中</span>
+                    <span class="pill cloud" id="tracePill">云端摘要</span>
+                </div>
+            </div>
+
+            <div class="identity-strip">
+                <div class="field">
+                    <label for="familyUserId">家属用户 ID</label>
+                    <input id="familyUserId" type="number" min="1" value="2">
+                </div>
+                <div class="field">
+                    <label for="elderlyUserId">老人用户 ID</label>
+                    <input id="elderlyUserId" type="number" min="1" value="1">
+                </div>
+            </div>
+
+            <div class="chips">
+                <button class="chip" data-prompt="老人最近怎么样？">老人最近怎么样</button>
+                <button class="chip" data-prompt="看看老人最近聊天里主要说了什么">看看最近聊天</button>
+                <button class="chip" data-prompt="老人现在有哪些提醒？">查看提醒</button>
+                <button class="chip" data-prompt="帮老人设置今晚8点吃降压药的提醒">加吃药提醒</button>
+                <button class="chip" data-prompt="帮我对老人说，今天晚上别忘了早点休息。">转达一句话</button>
+            </div>
+
+            <div class="thread" id="thread"></div>
+
+            <div class="composer">
+                <textarea id="composerInput" placeholder="例如：老人最近怎么样？ 或者 帮老人设置明早 8 点吃降压药的提醒"></textarea>
+                <div class="composer-foot">
+                    <div class="composer-note" id="composerNote">家属摘要会先在端侧整理事实并脱敏，再走云端生成；转达时会同时展示送达回执、老人端显示文案和本地播报词。</div>
+                    <div class="actions">
+                        <button class="button ghost" id="refreshButton" type="button">刷新侧边概览</button>
+                        <button class="button secondary" id="broadcastButton" type="button">直接转达给老人</button>
+                        <button class="button primary" id="sendButton" type="button">发送给助手</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <aside class="sidebar">
+            <div class="side-card">
+                <div class="side-head">
+                    <div>
+                        <h3>老人近况</h3>
+                        <p id="elderMeta">正在读取最近上下文…</p>
+                    </div>
+                    <span class="pill neutral" id="overviewStatusPill">等待加载</span>
+                </div>
+                <div class="summary-box">
+                    <strong>最近摘要</strong>
+                    <p id="summaryText">正在加载…</p>
+                </div>
+                <div class="refresh-row">
+                    <div class="inline-tags" id="overviewTags"></div>
+                    <button class="button secondary" id="quickStatusButton" type="button">重新生成摘要</button>
+                </div>
+            </div>
+
+            <div class="side-card">
+                <div class="side-head">
+                    <div>
+                        <h3>情绪与状态</h3>
+                        <p>保守表达，不做诊断</p>
+                    </div>
+                    <span class="pill neutral" id="moodRiskPill">--</span>
+                </div>
+                <div class="mood-box">
+                    <strong id="moodPrimaryLabel">整体平稳</strong>
+                    <p id="moodText">等待分析结果…</p>
+                </div>
+                <div class="stack" id="moodEvidence"></div>
+            </div>
+
+            <div class="side-card">
+                <div class="side-head">
+                    <div>
+                        <h3>最近提醒</h3>
+                        <p>可直接从这里取消</p>
+                    </div>
+                    <span class="pill neutral" id="reminderCountPill">0 条</span>
+                </div>
+                <div class="stack" id="reminderList"></div>
+            </div>
+
+            <div class="side-card">
+                <div class="side-head">
+                    <div>
+                        <h3>最近事件</h3>
+                        <p>来自风险与运行时侧记录</p>
+                    </div>
+                    <span class="pill neutral" id="riskCountPill">0 条</span>
+                </div>
+                <div class="stack" id="riskList"></div>
+            </div>
+
+            <div class="side-card">
+                <div class="side-head">
+                    <div>
+                        <h3>聊天线索</h3>
+                        <p>只摘取少量值得注意的原话</p>
+                    </div>
+                    <span class="pill neutral" id="highlightCountPill">0 条</span>
+                </div>
+                <div class="stack" id="highlightList"></div>
+            </div>
+
+            <div class="side-card">
+                <div class="side-head">
+                    <div>
+                        <h3>本轮轨迹</h3>
+                        <p>帮助家属理解这次是总结、工具还是转达</p>
+                    </div>
+                </div>
+                <div class="trace-box">
+                    <strong>最近一次助手动作</strong>
+                    <p id="traceText">等待对话开始…</p>
+                </div>
+                <div class="footer-note">家属转达会同时写入老人端对话、触发本地 TTS 播报，并在这里展示“送达给谁、显示什么、播报什么、何时送达”的完整回执。</div>
+            </div>
+
+            <div class="side-card">
+                <div class="side-head">
+                    <div>
+                        <h3>最近转达</h3>
+                        <p>这里展示家属最近送到老人端的消息回执</p>
+                    </div>
+                    <span class="pill neutral" id="transferCountPill">0 条</span>
+                </div>
+                <div class="stack" id="transferList"></div>
+            </div>
+        </aside>
+    </section>
+</div>
+
+<script>
+const threadEl = document.getElementById('thread');
+const composerInput = document.getElementById('composerInput');
+const composerNote = document.getElementById('composerNote');
+const sendButton = document.getElementById('sendButton');
+const broadcastButton = document.getElementById('broadcastButton');
+const refreshButton = document.getElementById('refreshButton');
+const quickStatusButton = document.getElementById('quickStatusButton');
+const familyUserIdInput = document.getElementById('familyUserId');
+const elderlyUserIdInput = document.getElementById('elderlyUserId');
+const serviceStatusPill = document.getElementById('serviceStatusPill');
+const tracePill = document.getElementById('tracePill');
+const overviewStatusPill = document.getElementById('overviewStatusPill');
+const elderMeta = document.getElementById('elderMeta');
+const summaryText = document.getElementById('summaryText');
+const overviewTags = document.getElementById('overviewTags');
+const moodPrimaryLabel = document.getElementById('moodPrimaryLabel');
+const moodText = document.getElementById('moodText');
+const moodRiskPill = document.getElementById('moodRiskPill');
+const moodEvidence = document.getElementById('moodEvidence');
+const reminderList = document.getElementById('reminderList');
+const riskList = document.getElementById('riskList');
+const highlightList = document.getElementById('highlightList');
+const reminderCountPill = document.getElementById('reminderCountPill');
+const riskCountPill = document.getElementById('riskCountPill');
+const highlightCountPill = document.getElementById('highlightCountPill');
+const traceText = document.getElementById('traceText');
+const transferList = document.getElementById('transferList');
+const transferCountPill = document.getElementById('transferCountPill');
+const familyTransferHistory = [];
+
+function esc(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function nowLabel() {
+    const dt = new Date();
+    return dt.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+}
+
+function appendMessage(role, text, meta = '') {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'message ' + role;
+    wrapper.innerHTML = `
+        <div class="meta">${esc(meta || roleLabel(role))} · ${esc(nowLabel())}</div>
+        <div class="bubble">${esc(text).replace(/\n/g, '<br>')}</div>
+    `;
+    threadEl.appendChild(wrapper);
+    threadEl.scrollTop = threadEl.scrollHeight;
+}
+
+function appendTransferReceipt(payload, sourceLabel = '送达回执') {
+    if (!payload) return;
+    const wrapper = document.createElement('div');
+    wrapper.className = 'message system';
+    const displayText = payload.display_text || payload.text || '家属转达已发送';
+    const spokenText = payload.spoken_text || '已触发本地播报';
+    const familyName = payload.family_user_name || '家属';
+    const elderlyName = payload.elderly_name || '老人';
+    wrapper.innerHTML = `
+        <div class="meta">${esc(sourceLabel)} · ${esc(nowLabel())}</div>
+        <div class="bubble delivery-card">
+            <div class="delivery-head">
+                <div class="delivery-title">已送达给 ${esc(elderlyName)}</div>
+                <span class="tag info">${esc(shortStamp(payload.timestamp || new Date().toISOString()))}</span>
+            </div>
+            <div class="delivery-line">
+                <span class="delivery-label">家属留言</span>
+                <div class="delivery-meta">${esc(displayText)}</div>
+            </div>
+            <div class="delivery-line">
+                <span class="delivery-label">老人端播报</span>
+                <div class="delivery-meta">${esc(spokenText)}</div>
+            </div>
+            <div class="delivery-line">
+                <span class="delivery-label">来源</span>
+                <div class="delivery-meta">${esc(familyName)} · ${esc(sourceLabel)}</div>
+            </div>
+        </div>
+    `;
+    threadEl.appendChild(wrapper);
+    threadEl.scrollTop = threadEl.scrollHeight;
+}
+
+function pushTransferEvent(payload, sourceLabel = '系统送达') {
+    if (!payload) return;
+    familyTransferHistory.unshift({
+        elderly_name: payload.elderly_name || '老人',
+        family_user_name: payload.family_user_name || '家属',
+        display_text: payload.display_text || payload.text || '',
+        stored_text: payload.stored_text || '',
+        spoken_text: payload.spoken_text || '',
+        timestamp: payload.timestamp || new Date().toISOString(),
+        source: sourceLabel,
+    });
+    if (familyTransferHistory.length > 8) familyTransferHistory.length = 8;
+    renderTransferHistory();
+}
+
+function renderTransferHistory() {
+    transferCountPill.textContent = `${familyTransferHistory.length} 条`;
+    if (!familyTransferHistory.length) {
+        transferList.innerHTML = '<div class="empty">还没有新的转达回执。直接转达一句话后，这里会展示送达记录。</div>';
+        return;
+    }
+    transferList.innerHTML = familyTransferHistory.map((item) => `
+        <div class="trace-box">
+            <strong>${esc(item.elderly_name)} · ${esc(item.source)}</strong>
+            <p>${esc(item.display_text || '已发送转达')}</p>
+            <p class="muted">播报：${esc(item.spoken_text || '已触发本地播报')}</p>
+            <p class="muted">${esc(item.family_user_name || '家属')} · ${esc(shortStamp(item.timestamp))}</p>
+        </div>
+    `).join('');
+}
+
+function roleLabel(role) {
+    if (role === 'user') return '家属';
+    if (role === 'tool') return '工具回执';
+    if (role === 'system') return '系统';
+    return '助手';
+}
+
+function setPill(el, mode, text) {
+    el.className = 'pill ' + mode;
+    el.textContent = text;
+}
+
+function currentIds() {
+    return {
+        family_user_id: Math.max(1, Number(familyUserIdInput.value || 2)),
+        elderly_user_id: Math.max(1, Number(elderlyUserIdInput.value || 1)),
+    };
+}
+
+async function fetchJson(url, options = {}) {
+    const response = await fetch(url, {
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+        ...options,
+    });
+    const contentType = response.headers.get('content-type') || '';
+    let data = null;
+    if (contentType.includes('application/json')) {
+        data = await response.json();
+    } else {
+        data = await response.text();
+    }
+    if (!response.ok) {
+        const detail = typeof data === 'string' ? data : (data && (data.detail || data.message)) || 'request failed';
+        throw new Error(detail);
+    }
+    return data;
+}
+
+function renderOverview(data) {
+    if (!data) return;
+    const elderSummary = data.elder_summary || {};
+    const mood = data.mood_assessment || {};
+    const reminders = Array.isArray(data.recent_reminders) ? data.recent_reminders : [];
+    const risks = Array.isArray(data.recent_risk_events) ? data.recent_risk_events : [];
+
+    elderMeta.textContent = `${data.elderly_name || '老人'} · 最近更新 ${formatStamp(data.generated_at)}`;
+    summaryText.textContent = elderSummary.text || '暂时还没有可展示的摘要。';
+
+    overviewTags.innerHTML = '';
+    addOverviewTag(data.elderly_name || '老人', 'info');
+    addOverviewTag(data.summary_source === 'cloud' ? '脱敏后云端摘要' : '本地兜底摘要', data.summary_source === 'cloud' ? 'info' : 'warn');
+    addOverviewTag(mood.primary_label || '整体平稳', mood.risk_level === 'attention' ? 'alert' : 'good');
+    if (reminders.length) addOverviewTag(`提醒 ${reminders.length} 条`, 'warn');
+    if (risks.length) addOverviewTag(`事件 ${risks.length} 条`, risks.length > 0 ? 'warn' : 'good');
+
+    moodPrimaryLabel.textContent = mood.primary_label || '整体平稳';
+    moodText.textContent = mood.text || '暂时还没有足够多的上下文。';
+    setPill(moodRiskPill, mood.risk_level === 'attention' ? 'alert' : 'ok', mood.risk_level === 'attention' ? '持续关注' : '低风险');
+    renderMoodEvidence(mood.evidence || []);
+    renderReminders(reminders);
+    renderRisks(risks);
+    setPill(overviewStatusPill, 'ok', '已同步');
+}
+
+function renderHighlights(data) {
+    const highlights = Array.isArray(data && data.highlights) ? data.highlights : [];
+    highlightCountPill.textContent = `${highlights.length} 条`;
+    if (!highlights.length) {
+        highlightList.innerHTML = '<div class="empty">最近没有提取到明显的聊天线索。</div>';
+        return;
+    }
+    highlightList.innerHTML = highlights.map(item => `
+        <div class="highlight-item">
+            <div class="item-row">
+                <span class="item-title">${esc(tagLabel(item.tag || 'daily_chat'))}</span>
+                <span class="tag info">${esc(shortStamp(item.time))}</span>
+            </div>
+            <div class="item-meta">${esc(item.text || '')}</div>
+        </div>
+    `).join('');
+}
+
+function renderMoodEvidence(items) {
+    if (!items.length) {
+        moodEvidence.innerHTML = '<div class="empty">目前没有额外证据片段需要展示。</div>';
+        return;
+    }
+    moodEvidence.innerHTML = items.map(text => `<div class="trace-box"><p>${esc(text)}</p></div>`).join('');
+}
+
+function renderReminders(items) {
+    reminderCountPill.textContent = `${items.length} 条`;
+    if (!items.length) {
+        reminderList.innerHTML = '<div class="empty">当前没有待展示的提醒。</div>';
+        return;
+    }
+    reminderList.innerHTML = items.map(item => {
+        const statusLabel = item.status === 'completed' ? '已过期/完成' : '待执行';
+        const statusClass = item.status === 'completed' ? 'neutral' : 'warn';
+        const hint = item.reminder_time ? `${item.reminder_time} · ${item.frequency || 'once'}` : (item.frequency || 'once');
+        return `
+            <div class="reminder-item">
+                <div class="item-row">
+                    <span class="item-title">${esc(item.task || '提醒')}</span>
+                    <span class="tag ${statusClass}">${esc(statusLabel)}</span>
+                </div>
+                <div class="item-meta">${esc(hint)}</div>
+                <div class="actions">
+                    <button class="button secondary cancel-reminder" data-task="${esc(item.task || '')}" data-time="${esc(item.reminder_time || '')}">取消这条提醒</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function renderRisks(items) {
+    riskCountPill.textContent = `${items.length} 条`;
+    if (!items.length) {
+        riskList.innerHTML = '<div class="empty">最近没有明显异常事件。</div>';
+        return;
+    }
+    riskList.innerHTML = items.map(item => `
+        <div class="risk-item">
+            <div class="item-row">
+                <span class="item-title">${esc(eventLabel(item.event_type || 'risk'))}</span>
+                <span class="tag ${item.level === 'attention' ? 'alert' : 'good'}">${esc(item.level === 'attention' ? '关注' : '已确认')}</span>
+            </div>
+            <div class="item-meta">${esc(shortStamp(item.time))}</div>
+            <div class="item-meta">${esc(item.summary || '')}</div>
+        </div>
+    `).join('');
+}
+
+function addOverviewTag(text, cls) {
+    const span = document.createElement('span');
+    span.className = `tag ${cls || ''}`.trim();
+    span.textContent = text;
+    overviewTags.appendChild(span);
+}
+
+function formatStamp(value) {
+    if (!value) return '刚刚';
+    const dt = new Date(String(value).replace(' ', 'T'));
+    if (Number.isNaN(dt.getTime())) return String(value);
+    return dt.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+
+function shortStamp(value) {
+    if (!value) return '最近';
+    const dt = new Date(String(value).replace(' ', 'T'));
+    if (Number.isNaN(dt.getTime())) return String(value);
+    return dt.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+
+function tagLabel(tag) {
+    return {
+        emotion_family: '想念家人',
+        sleep_issue: '睡眠表达',
+        physical_discomfort: '身体不适',
+        loneliness: '孤单表达',
+        medication: '吃药相关',
+        food_preference: '饮食偏好',
+        positive_engagement: '积极互动',
+        daily_chat: '日常聊天',
+    }[tag] || '聊天线索';
+}
+
+function eventLabel(tag) {
+    return {
+        fall: '摔倒风险',
+        risk: '异常事件',
+    }[tag] || '事件';
+}
+
+function describeTrace(reply) {
+    const trace = (reply && reply.trace) || {};
+    const mode = reply && reply.mode ? reply.mode : 'summary';
+    const intent = trace.intent || 'status_summary';
+    const toolName = reply && reply.tool_name ? reply.tool_name : '';
+    const usedCloud = !!(reply && reply.used_cloud);
+    if (mode === 'broadcast_action') {
+        return '本轮识别为家属转达，系统已把消息写入老人端会话，生成本地播报词，并返回完整送达回执。';
+    }
+    if (toolName === 'set_reminder') {
+        return '本轮识别为提醒创建，已调用本地提醒工具，并同步到老人端运行时队列。';
+    }
+    if (toolName === 'cancel_reminder') {
+        return '本轮识别为提醒取消，已调用本地提醒工具，并同步移出本地提醒队列。';
+    }
+    if (toolName === 'list_reminders') {
+        return '本轮识别为提醒查询，结果来自本地数据库与运行时同步状态。';
+    }
+    if (mode === 'chat_digest') {
+        return usedCloud
+            ? '本轮识别为最近聊天整理，系统先在端侧取数并脱敏，再由云端生成家属摘要。'
+            : '本轮识别为最近聊天整理，本次因为云端不可用而回退到本地摘要。';
+    }
+    return usedCloud
+        ? `本轮意图：${intent}，当前走的是“端侧取数 + 脱敏 + 云端摘要”链路。`
+        : `本轮意图：${intent}，当前走的是本地兜底摘要链路。`;
+}
+
+async function loadOverview() {
+    const ids = currentIds();
+    setPill(overviewStatusPill, 'warn', '同步中');
+    try {
+        const overview = await fetchJson(`/proxy/family/overview?elderly_user_id=${encodeURIComponent(ids.elderly_user_id)}`);
+        renderOverview(overview);
+    } catch (error) {
+        setPill(overviewStatusPill, 'alert', '加载失败');
+        summaryText.textContent = `读取失败：${error.message}`;
+    }
+}
+
+async function loadHighlights() {
+    const ids = currentIds();
+    try {
+        const highlights = await fetchJson(`/proxy/family/highlights?elderly_user_id=${encodeURIComponent(ids.elderly_user_id)}`);
+        renderHighlights(highlights);
+    } catch (error) {
+        highlightList.innerHTML = `<div class="empty">读取聊天线索失败：${esc(error.message)}</div>`;
+    }
+}
+
+async function refreshSidebar() {
+    await Promise.all([loadOverview(), loadHighlights()]);
+}
+
+async function sendChat(message) {
+    const text = String(message || '').trim();
+    if (!text) {
+        composerInput.focus();
+        return;
+    }
+    const ids = currentIds();
+    appendMessage('user', text, '家属');
+    composerInput.value = '';
+    setPill(serviceStatusPill, 'warn', '处理中');
+    composerNote.textContent = '正在端侧整理事实、做隐私脱敏，并生成家属侧回复…';
+    try {
+        const reply = await fetchJson('/proxy/family/chat', {
+            method: 'POST',
+            body: JSON.stringify({ ...ids, message: text }),
+        });
+        const isBroadcast = reply.mode === 'broadcast_action';
+        appendMessage(isBroadcast ? 'assistant' : (reply.used_tool ? 'tool' : 'assistant'), reply.reply || '已处理。', isBroadcast ? '助手' : (reply.used_tool ? '工具回执' : '助手'));
+        if (reply.mode === 'broadcast_action' && reply.tool_result) {
+            appendTransferReceipt(reply.tool_result, '助手转达');
+            pushTransferEvent(reply.tool_result, '助手转达');
+        }
+        if (reply.overview) renderOverview(reply.overview);
+        if (reply.highlights) renderHighlights({ highlights: reply.highlights });
+        traceText.textContent = describeTrace(reply);
+        if (reply.mode === 'broadcast_action') {
+            setPill(serviceStatusPill, 'ok', '已转达');
+            setPill(tracePill, 'cloud', '转达播报');
+        } else if (reply.used_tool) {
+            setPill(serviceStatusPill, 'ok', '工具已执行');
+            setPill(tracePill, 'warn', '本地工具');
+        } else {
+            setPill(serviceStatusPill, 'ok', '已回复');
+            setPill(tracePill, reply.used_cloud ? 'cloud' : 'warn', reply.used_cloud ? '云端摘要' : '本地兜底');
+        }
+        if (reply.mode === 'broadcast_action') {
+            composerNote.textContent = '这句话已经送到老人端会话，并已生成本地播报词与送达回执。';
+        } else if (reply.used_tool) {
+            composerNote.textContent = '本轮请求已由本地工具完成，并同步刷新右侧状态。';
+        } else {
+            composerNote.textContent = reply.used_cloud
+                ? '本轮处理完成。摘要已通过“端侧脱敏 + 云端生成”返回。'
+                : '本轮处理完成。当前因云端不可用，已回退到本地兜底结果。';
+        }
+        await refreshSidebar();
+    } catch (error) {
+        appendMessage('system', `处理失败：${error.message}`, '系统');
+        setPill(serviceStatusPill, 'alert', '失败');
+        composerNote.textContent = '本次请求失败，请检查 Python 服务与前端代理。';
+    }
+}
+
+async function broadcastDirect() {
+    const text = String(composerInput.value || '').trim();
+    if (!text) {
+        composerInput.focus();
+        return;
+    }
+    const ids = currentIds();
+    appendMessage('user', text, '家属转达');
+    composerInput.value = '';
+    setPill(serviceStatusPill, 'warn', '转达中');
+    composerNote.textContent = '正在把这句话送到老人端、写入会话，并触发本地播报…';
+    try {
+        const result = await fetchJson('/proxy/family/actions/broadcast', {
+            method: 'POST',
+            body: JSON.stringify({ ...ids, text }),
+        });
+        appendMessage('assistant', result.message || '我已经替您转达给老人。', '助手');
+        appendTransferReceipt(result, '直接转达');
+        pushTransferEvent(result, '直接转达');
+        traceText.textContent = '本轮直接调用了家属转达动作：消息已写入老人端会话、触发本地 TTS，并返回送达回执。';
+        setPill(serviceStatusPill, 'ok', '已转达');
+        setPill(tracePill, 'cloud', '转达播报');
+        composerNote.textContent = '这句话已经送到老人端页面、本地播报链路，并记录为最近一次转达。';
+        await refreshSidebar();
+    } catch (error) {
+        appendMessage('system', `转达失败：${error.message}`, '系统');
+        setPill(serviceStatusPill, 'alert', '失败');
+        composerNote.textContent = '转达失败，请检查 Python 主服务是否在线。';
+    }
+}
+
+function promptCancelReminder(task, time) {
+    const phrase = time ? `取消 ${time} 的${task}提醒` : `取消 ${task}提醒`;
+    sendChat(phrase);
+}
+
+sendButton.addEventListener('click', () => sendChat(composerInput.value));
+broadcastButton.addEventListener('click', broadcastDirect);
+refreshButton.addEventListener('click', refreshSidebar);
+quickStatusButton.addEventListener('click', () => sendChat('老人最近怎么样？'));
+composerInput.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+        event.preventDefault();
+        sendChat(composerInput.value);
+    }
+});
+
+reminderList.addEventListener('click', (event) => {
+    const button = event.target.closest('.cancel-reminder');
+    if (!button) return;
+    const task = button.getAttribute('data-task') || '提醒';
+    const time = button.getAttribute('data-time') || '';
+    promptCancelReminder(task, time);
+});
+
+document.querySelectorAll('.chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+        const text = chip.getAttribute('data-prompt') || '';
+        composerInput.value = text;
+        sendChat(text);
+    });
+});
+
+familyUserIdInput.addEventListener('change', refreshSidebar);
+elderlyUserIdInput.addEventListener('change', refreshSidebar);
+
+renderTransferHistory();
+appendMessage('assistant', '您好，我可以帮您查看老人最近的聊天近况、提醒情况，也能替您给老人转达一句话。家属摘要会先在端侧整理事实并脱敏，再交给云端生成；如果您要转达，我也会把送达回执展示清楚。', '助手');
+traceText.textContent = '等待第一轮对话。当前右侧面板会自动读取概览，并优先显示脱敏后云端摘要。';
+setPill(serviceStatusPill, 'warn', '正在加载');
+refreshSidebar().then(() => {
+    setPill(serviceStatusPill, 'ok', '已连接');
+    composerNote.textContent = '家属助手已接通 Python 服务。可以直接开始问，家属摘要会优先走脱敏后云端生成。';
+}).catch(() => {
+    setPill(serviceStatusPill, 'alert', '连接失败');
+});
+</script>
+</body>
+</html>

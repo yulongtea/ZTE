@@ -1,0 +1,93 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: elderly-care-agent
+  datasource:
+    url: jdbc:sqlite:${DATA_DIR:/var/lib/elderly-care}/elderly_care.db
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+      connection-timeout: 10000
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    root: INFO
+    com.elderlycare: INFO
+  file:
+    name: ${DATA_DIR:/var/lib/elderly-care}/java-service.log
+
+model-service:
+  base-url: ${MODEL_SERVICE_BASE_URL:http://localhost:8000}
+  timeout-ms: ${MODEL_SERVICE_TIMEOUT_MS:180000}
+  embedding-batch-size: ${MODEL_SERVICE_EMBEDDING_BATCH_SIZE:8}
+
+rag:
+  vector-enabled: ${RAG_VECTOR_ENABLED:true}
+  async-indexing-enabled: ${RAG_ASYNC_INDEXING_ENABLED:true}
+  warmup-max-vectors: ${RAG_WARMUP_MAX_VECTORS:768}
+
+conversation-archive:
+  enabled: ${CONVERSATION_ARCHIVE_ENABLED:true}
+  initial-delay-ms: ${CONVERSATION_ARCHIVE_INITIAL_DELAY_MS:120000}
+  fixed-delay-ms: ${CONVERSATION_ARCHIVE_FIXED_DELAY_MS:900000}
+  keep-recent-messages: ${CONVERSATION_ARCHIVE_KEEP_RECENT_MESSAGES:160}
+  min-age-hours: ${CONVERSATION_ARCHIVE_MIN_AGE_HOURS:12}
+  batch-size: ${CONVERSATION_ARCHIVE_BATCH_SIZE:120}
+  min-messages-per-summary: ${CONVERSATION_ARCHIVE_MIN_MESSAGES_PER_SUMMARY:6}
+  vacuum-interval-ms: ${CONVERSATION_ARCHIVE_VACUUM_INTERVAL_MS:21600000}
+  startup-rounds: ${CONVERSATION_ARCHIVE_STARTUP_ROUNDS:0}
+
+home-assistant:
+  base-url: ${HOME_ASSISTANT_BASE_URL:http://localhost:8123}
+  token: ${HOME_ASSISTANT_TOKEN:}
+  timeout-ms: 5000
+
+family-gateway:
+  provider: ${FAMILY_GATEWAY_PROVIDER:dingtalk}
+  dingtalk:
+    base-url: ${DINGTALK_GATEWAY_BASE_URL:http://localhost:8098}
+    token: ${DINGTALK_GATEWAY_TOKEN:}
+    default-target: ${DINGTALK_DEFAULT_TARGET:}
+    timeout-ms: 5000
+  feishu:
+    base-url: ${FEISHU_GATEWAY_BASE_URL:http://localhost:8099}
+    token: ${FEISHU_GATEWAY_TOKEN:}
+    default-target: ${FEISHU_DEFAULT_TARGET:}
+    timeout-ms: 5000
+
+hnswlib:
+  memory-index-path: ${DATA_DIR:/var/lib/elderly-care}/hnsw_memory_index.bin
+  knowledge-index-path: ${DATA_DIR:/var/lib/elderly-care}/hnsw_knowledge_index.bin
+  dimension: 768
+  max-elements: 10000
+  m: 16
+  ef-construction: 200
+  ef: 50
+
+conversation-retention:
+  enabled: ${CONVERSATION_RETENTION_ENABLED:false}
+  fixed-delay-ms: ${CONVERSATION_RETENTION_FIXED_DELAY_MS:300000}
+  initial-delay-ms: ${CONVERSATION_RETENTION_INITIAL_DELAY_MS:30000}
+  hot-messages-per-session: ${CONVERSATION_RETENTION_HOT_MESSAGES_PER_SESSION:20}
+  older-than-minutes: ${CONVERSATION_RETENTION_OLDER_THAN_MINUTES:30}
+  max-messages-per-run: ${CONVERSATION_RETENTION_MAX_MESSAGES_PER_RUN:192}
+  startup-rounds: ${CONVERSATION_RETENTION_STARTUP_ROUNDS:0}
+  vacuum-threshold: ${CONVERSATION_RETENTION_VACUUM_THRESHOLD:160}

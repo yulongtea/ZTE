@@ -1,0 +1,12 @@
+services:
+  model-service:
+    environment:
+      RUNTIME_USE_MOCK_AUDIO: "0"
+      RUNTIME_MIC_ENABLED: "1"
+      CAMERA_INDEX_CANDIDATES: ${CAMERA_INDEX_CANDIDATES:-0,1,2,3}
+    devices:
+      - "${CAMERA_DEVICE:-/dev/video0}:${CAMERA_DEVICE:-/dev/video0}"
+      - "/dev/snd:/dev/snd"
+    group_add:
+      - "${AUDIO_GID:-29}"
+      - "${VIDEO_GID:-44}"

@@ -1,0 +1,3768 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>兴享智家老人看护智能体</title>
+    <style>
+        :root {
+            --bg: #f4efe7;
+            --bg-soft: #fbf7f1;
+            --panel: rgba(255, 252, 246, 0.82);
+            --panel-strong: #fffaf2;
+            --ink: #1f2933;
+            --muted: #66727f;
+            --line: rgba(77, 93, 110, 0.15);
+            --brand: #126e5a;
+            --brand-strong: #0a5746;
+            --accent: #dd7a31;
+            --alert: #bf3f31;
+            --ok: #2f7d32;
+            --shadow: 0 24px 64px rgba(31, 41, 51, 0.12);
+            --radius-xl: 28px;
+            --radius-lg: 22px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, rgba(18, 110, 90, 0.16), transparent 28%),
+                radial-gradient(circle at top right, rgba(221, 122, 49, 0.14), transparent 24%),
+                linear-gradient(180deg, #f7f2e9 0%, #f4efe7 52%, #efe6d8 100%);
+            min-height: 100vh;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .page-shell {
+            width: min(1240px, calc(100vw - 32px));
+            margin: 0 auto;
+            padding: 24px 0 40px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            padding: 14px 18px;
+            background: rgba(255, 250, 242, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 999px;
+            backdrop-filter: blur(14px);
+            box-shadow: 0 10px 30px rgba(31, 41, 51, 0.08);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .brand-badge {
+            display: grid;
+            place-items: center;
+            width: 46px;
+            height: 46px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--brand), #2d8e77);
+            color: #fff;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 18px;
+            white-space: nowrap;
+        }
+
+        .brand p {
+            margin: 2px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .nav a {
+            padding: 8px 14px;
+            border-radius: 999px;
+            color: var(--muted);
+            transition: 160ms ease;
+        }
+
+        .nav a:hover {
+            color: var(--brand-strong);
+            background: rgba(18, 110, 90, 0.08);
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 22px;
+            align-items: stretch;
+            margin-bottom: 22px;
+        }
+
+        .hero-panel,
+        .card,
+        .showcase-panel {
+            position: relative;
+            overflow: hidden;
+            background: var(--panel);
+            border: 1px solid rgba(255, 255, 255, 0.68);
+            border-radius: var(--radius-xl);
+            backdrop-filter: blur(12px);
+            box-shadow: var(--shadow);
+        }
+
+        .hero-copy {
+            padding: 34px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 12px;
+            border-radius: 999px;
+            color: var(--brand-strong);
+            background: rgba(18, 110, 90, 0.1);
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .hero h2 {
+            margin: 18px 0 14px;
+            font-size: clamp(32px, 4vw, 54px);
+            line-height: 1.04;
+            letter-spacing: -0.03em;
+        }
+
+        .hero p.lead {
+            margin: 0 0 24px;
+            font-size: 17px;
+            line-height: 1.7;
+            color: #3f4a56;
+            max-width: 90%;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 26px;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 46px;
+            padding: 0 18px;
+            border: none;
+            border-radius: 999px;
+            background: var(--brand);
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 180ms ease;
+        }
+
+        .button:hover {
+            transform: translateY(-1px);
+            background: var(--brand-strong);
+        }
+
+        .button.secondary {
+            background: rgba(255, 255, 255, 0.72);
+            color: var(--ink);
+            border: 1px solid var(--line);
+        }
+
+        .hero-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .metric {
+            padding: 16px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.62);
+            border: 1px solid rgba(77, 93, 110, 0.08);
+        }
+
+        .metric strong {
+            display: block;
+            font-size: 28px;
+            line-height: 1.1;
+            margin-bottom: 6px;
+            color: var(--brand-strong);
+        }
+
+        .metric span {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .hero-status {
+            display: flex;
+            flex-direction: column;
+            padding: 28px;
+            background:
+                linear-gradient(180deg, rgba(14, 37, 54, 0.95), rgba(12, 29, 45, 0.92)),
+                linear-gradient(135deg, rgba(18, 110, 90, 0.22), transparent);
+            color: #eff7f8;
+        }
+
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .status-header h3,
+        .section-head h3 {
+            margin: 0 0 6px;
+            font-size: 22px;
+        }
+
+        .status-header p,
+        .section-head p {
+            margin: 0;
+            color: rgba(239, 247, 248, 0.72);
+            line-height: 1.6;
+        }
+
+        .pulse {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #63d16f;
+            box-shadow: 0 0 0 rgba(99, 209, 111, 0.5);
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(99, 209, 111, 0.5); }
+            70% { box-shadow: 0 0 0 16px rgba(99, 209, 111, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(99, 209, 111, 0); }
+        }
+
+        .status-grid {
+            display: grid;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .status-card {
+            padding: 18px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .status-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .status-name {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .status-pill.ok {
+            color: #d6ffdc;
+            background: rgba(47, 125, 50, 0.18);
+        }
+
+        .status-pill.warn {
+            color: #ffe9cc;
+            background: rgba(221, 122, 49, 0.18);
+        }
+
+        .status-pill.bad {
+            color: #ffd9d5;
+            background: rgba(191, 63, 49, 0.18);
+        }
+
+        .status-card code {
+            display: block;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 13px;
+            color: rgba(239, 247, 248, 0.78);
+            margin-bottom: 7px;
+        }
+
+        .status-note {
+            margin-top: auto;
+            padding: 16px 18px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(221, 122, 49, 0.18), rgba(255, 255, 255, 0.06));
+            color: rgba(239, 247, 248, 0.86);
+            line-height: 1.6;
+        }
+
+        .section {
+            margin-top: 26px;
+        }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 18px;
+            margin-bottom: 14px;
+        }
+
+        .section-head p {
+            color: var(--muted);
+        }
+
+        .section-head .kicker {
+            color: var(--brand);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 7px;
+        }
+
+        .grid-3,
+        .grid-2 {
+            display: grid;
+            gap: 18px;
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .card {
+            padding: 22px;
+        }
+
+        .card-tag {
+            display: inline-flex;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--brand-strong);
+            background: rgba(18, 110, 90, 0.1);
+            margin-bottom: 14px;
+        }
+
+        .card h4 {
+            margin: 0 0 10px;
+            font-size: 22px;
+        }
+
+        .card p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.68;
+        }
+
+        .mini-list {
+            margin: 18px 0 0;
+            padding: 0;
+            list-style: none;
+            display: grid;
+            gap: 11px;
+        }
+
+        .mini-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            color: #3f4a56;
+            line-height: 1.5;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-top: 7px;
+            background: var(--accent);
+            flex: none;
+        }
+
+        .showcase {
+            display: grid;
+            grid-template-columns: 0.95fr 1.05fr;
+            gap: 18px;
+        }
+
+        .showcase-panel {
+            padding: 24px;
+        }
+
+        .chat-shell {
+            display: flex;
+            flex-direction: column;
+            min-height: 630px;
+            background:
+                linear-gradient(180deg, rgba(255,255,255,0.88), rgba(249,244,236,0.92));
+        }
+
+        .chat-window {
+            display: grid;
+            gap: 12px;
+            margin: 18px 0;
+        }
+
+        .bubble {
+            max-width: 88%;
+            padding: 14px 16px;
+            border-radius: 20px;
+            line-height: 1.6;
+            animation: rise 320ms ease;
+        }
+
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bubble.user {
+            margin-left: auto;
+            background: linear-gradient(135deg, var(--brand), #2c8a74);
+            color: #fff;
+            border-bottom-right-radius: 8px;
+        }
+
+        .bubble.agent {
+            background: #fff;
+            border: 1px solid rgba(77, 93, 110, 0.12);
+            border-bottom-left-radius: 8px;
+        }
+
+        .bubble.system {
+            max-width: 100%;
+            background: rgba(27, 138, 117, 0.08);
+            border: 1px dashed rgba(27, 138, 117, 0.28);
+            color: var(--brand-strong);
+        }
+
+        .bubble.tool {
+            max-width: 100%;
+            background: rgba(221, 122, 49, 0.1);
+            border: 1px dashed rgba(221, 122, 49, 0.32);
+            color: #7a4411;
+        }
+
+        .bubble small {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            opacity: 0.72;
+            text-transform: uppercase;
+        }
+
+        .chat-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .chip {
+            padding: 10px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.82);
+            font-size: 14px;
+            cursor: pointer;
+            transition: 160ms ease;
+        }
+
+        .chip:hover {
+            border-color: rgba(18, 110, 90, 0.35);
+            background: rgba(18, 110, 90, 0.08);
+            color: var(--brand-strong);
+        }
+
+        .data-stack {
+            display: grid;
+            gap: 14px;
+        }
+
+        .camera-panel {
+            padding: 28px;
+        }
+
+        .camera-shell {
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+            gap: 18px;
+            align-items: stretch;
+        }
+
+        .camera-stage {
+            position: relative;
+            min-height: 420px;
+            border-radius: 24px;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at top left, rgba(18, 110, 90, 0.18), transparent 28%),
+                linear-gradient(180deg, #152735, #0c1c29);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+        }
+
+        .camera-stream {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            background: #0c1c29;
+        }
+
+        #camera-stream:not([src]),
+        #camera-stream[src=""] {
+            display: none;
+        }
+
+        .camera-placeholder {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            padding: 28px;
+            text-align: center;
+            color: rgba(239, 247, 248, 0.88);
+            line-height: 1.8;
+            background:
+                radial-gradient(circle at center, rgba(18, 110, 90, 0.22), transparent 40%),
+                linear-gradient(180deg, rgba(12, 28, 41, 0.2), rgba(12, 28, 41, 0.72));
+        }
+
+        .camera-stage.live .camera-placeholder {
+            display: none;
+        }
+
+        .camera-sidebar {
+            display: grid;
+            gap: 14px;
+            align-content: start;
+        }
+
+        .camera-copy {
+            margin: 0;
+            color: #3f4a56;
+            line-height: 1.75;
+        }
+
+        .camera-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .camera-actions .button {
+            min-width: 124px;
+        }
+
+        .camera-meta {
+            display: grid;
+            gap: 10px;
+        }
+
+        .camera-meta .row {
+            grid-template-columns: 1fr auto;
+        }
+
+        .camera-note {
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.76);
+            border: 1px solid rgba(77, 93, 110, 0.1);
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .panel-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .panel-title h4 {
+            margin: 0;
+            font-size: 19px;
+        }
+
+        .subtle {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .record-table,
+        .schedule-list,
+        .timeline {
+            display: grid;
+            gap: 12px;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 12px;
+            align-items: center;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.82);
+            border: 1px solid rgba(77, 93, 110, 0.1);
+            border-radius: 18px;
+        }
+
+        .row strong,
+        .timeline strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .row span,
+        .timeline span {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .badge {
+            padding: 7px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge.ok {
+            color: var(--ok);
+            background: rgba(47, 125, 50, 0.12);
+        }
+
+        .badge.warn {
+            color: #995415;
+            background: rgba(221, 122, 49, 0.16);
+        }
+
+        .badge.alert {
+            color: var(--alert);
+            background: rgba(191, 63, 49, 0.14);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding: 0 0 0 24px;
+        }
+
+        .timeline-item::before {
+            content: "";
+            position: absolute;
+            top: 4px;
+            left: 0;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--brand);
+            box-shadow: 0 0 0 6px rgba(18, 110, 90, 0.12);
+        }
+
+        .timeline-item::after {
+            content: "";
+            position: absolute;
+            top: 18px;
+            left: 5px;
+            width: 2px;
+            height: calc(100% + 8px);
+            background: rgba(18, 110, 90, 0.18);
+        }
+
+        .timeline-item:last-child::after {
+            display: none;
+        }
+
+        .architecture {
+            display: grid;
+            gap: 16px;
+            grid-template-columns: 1.1fr 0.9fr;
+        }
+
+        .arch-layers {
+            display: grid;
+            gap: 12px;
+        }
+
+        .layer {
+            display: grid;
+            grid-template-columns: 160px 1fr;
+            gap: 14px;
+            align-items: start;
+            padding: 18px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.82);
+            border: 1px solid rgba(77, 93, 110, 0.1);
+        }
+
+        .layer strong {
+            font-size: 15px;
+            color: var(--brand-strong);
+        }
+
+        .layer p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.65;
+        }
+
+        .notes {
+            display: grid;
+            gap: 12px;
+        }
+
+        .notes .card {
+            min-height: 100%;
+        }
+
+        .voice-lab {
+            display: grid;
+            gap: 14px;
+        }
+
+        .voice-monitor {
+            display: grid;
+            gap: 14px;
+        }
+
+        .smart-home-hub {
+            display: grid;
+            gap: 14px;
+        }
+
+        .hub-summary {
+            display: grid;
+            gap: 10px;
+        }
+
+        .hub-summary .row {
+            grid-template-columns: 1fr auto;
+        }
+
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .control-card {
+            padding: 18px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid rgba(77, 93, 110, 0.1);
+            display: grid;
+            gap: 12px;
+            transition: 180ms ease;
+        }
+
+        .control-card.pending {
+            border-color: rgba(221, 122, 49, 0.32);
+            box-shadow: inset 0 0 0 1px rgba(221, 122, 49, 0.12);
+        }
+
+        .control-card.active {
+            border-color: rgba(18, 110, 90, 0.34);
+            box-shadow: inset 0 0 0 1px rgba(18, 110, 90, 0.1);
+            background: linear-gradient(135deg, rgba(18, 110, 90, 0.09), rgba(255, 255, 255, 0.94));
+        }
+
+        .control-meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: start;
+        }
+
+        .control-meta strong {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 16px;
+        }
+
+        .control-meta span {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .device-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 15px;
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+            background: rgba(18, 110, 90, 0.1);
+        }
+
+        .control-actions,
+        .temperature-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+            gap: 10px;
+        }
+
+        .mini-button {
+            border: 1px solid rgba(77, 93, 110, 0.12);
+            background: rgba(255, 255, 255, 0.92);
+            color: var(--ink);
+            border-radius: 999px;
+            min-height: 38px;
+            padding: 0 14px;
+            width: 100%;
+            cursor: pointer;
+            transition: 160ms ease;
+        }
+
+        .mini-button:hover {
+            border-color: rgba(18, 110, 90, 0.28);
+            color: var(--brand-strong);
+        }
+
+        .mini-button.active {
+            background: var(--brand);
+            color: #fff;
+            border-color: var(--brand);
+        }
+
+        .control-log {
+            display: grid;
+            gap: 10px;
+            max-height: 210px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .log-item {
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.82);
+            border: 1px solid rgba(77, 93, 110, 0.1);
+        }
+
+        .log-item strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .log-item span {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .fall-alert-console {
+            display: grid;
+            gap: 14px;
+            padding: 18px;
+            border-radius: 24px;
+            background:
+                radial-gradient(circle at top right, rgba(191, 63, 49, 0.22), transparent 42%),
+                linear-gradient(150deg, rgba(100, 23, 17, 0.92), rgba(39, 13, 13, 0.98));
+            border: 1px solid rgba(255, 211, 205, 0.14);
+            color: #fff2ef;
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
+        }
+
+        .fall-alert-console[data-state="active"] {
+            box-shadow:
+                0 0 0 1px rgba(255, 121, 104, 0.45),
+                0 22px 42px rgba(111, 14, 10, 0.34);
+            animation: alarmPulse 1.5s ease-in-out infinite;
+        }
+
+        .fall-alert-hero {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: start;
+        }
+
+        .fall-alert-hero h5 {
+            margin: 6px 0;
+            font-size: 20px;
+            letter-spacing: 0.01em;
+        }
+
+        .fall-alert-kicker {
+            display: inline-block;
+            font-size: 11px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: rgba(255, 227, 223, 0.76);
+        }
+
+        .fall-alert-detail {
+            margin: 0;
+            color: rgba(255, 232, 229, 0.86);
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        .fall-alert-console .badge {
+            background: rgba(255,255,255,0.12);
+            color: #fff7f5;
+        }
+
+        .fall-alert-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .fall-alert-metric {
+            padding: 14px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .fall-alert-metric strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255, 226, 221, 0.72);
+        }
+
+        .fall-alert-metric span {
+            display: block;
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff6f4;
+        }
+
+        .fall-alert-note {
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.08);
+            border: 1px dashed rgba(255,255,255,0.16);
+            color: rgba(255, 237, 233, 0.86);
+            line-height: 1.7;
+            font-size: 13px;
+        }
+
+        .fall-alert-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .fall-alert-actions .button.secondary {
+            border-color: rgba(255,255,255,0.16);
+            color: #fff4f0;
+            background: rgba(255,255,255,0.06);
+        }
+
+        .fall-alert-actions .button.secondary:hover {
+            background: rgba(255,255,255,0.14);
+            border-color: rgba(255,255,255,0.24);
+        }
+
+        .voice-diagnostics {
+            display: grid;
+            gap: 12px;
+            padding: 18px;
+            border-radius: 22px;
+            background: linear-gradient(180deg, rgba(248, 250, 252, 0.96), rgba(238, 244, 248, 0.92));
+            border: 1px solid rgba(77, 93, 110, 0.12);
+        }
+
+        .voice-simulator {
+            border-radius: 22px;
+            border: 1px solid rgba(77, 93, 110, 0.12);
+            background: linear-gradient(180deg, rgba(255, 251, 245, 0.96), rgba(246, 241, 233, 0.96));
+            overflow: hidden;
+        }
+
+        .voice-simulator summary {
+            list-style: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px 18px;
+        }
+
+        .voice-simulator summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .voice-simulator-title {
+            display: grid;
+            gap: 4px;
+        }
+
+        .voice-simulator-title strong {
+            font-size: 15px;
+        }
+
+        .voice-simulator-title span {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .voice-simulator-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--brand-strong);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .voice-simulator-toggle::before {
+            content: "▸";
+            transition: transform 180ms ease;
+        }
+
+        .voice-simulator[open] .voice-simulator-toggle::before {
+            transform: rotate(90deg);
+        }
+
+        .voice-simulator-body {
+            display: grid;
+            gap: 14px;
+            padding: 0 18px 18px;
+            border-top: 1px solid rgba(77, 93, 110, 0.08);
+        }
+
+        .voice-simulator-form {
+            display: grid;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .voice-simulator-input {
+            width: 100%;
+            min-height: 112px;
+            padding: 14px 16px;
+            resize: vertical;
+            border-radius: 18px;
+            border: 1px solid rgba(77, 93, 110, 0.14);
+            background: rgba(255, 255, 255, 0.86);
+            font: inherit;
+            line-height: 1.7;
+            color: var(--ink);
+            transition: border-color 160ms ease, box-shadow 160ms ease;
+        }
+
+        .voice-simulator-input:focus {
+            outline: none;
+            border-color: rgba(18, 110, 90, 0.32);
+            box-shadow: 0 0 0 4px rgba(18, 110, 90, 0.08);
+        }
+
+        .voice-simulator-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .voice-simulator-hint {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .voice-simulator-examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .voice-simulator-chip {
+            border: 1px solid rgba(77, 93, 110, 0.12);
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--ink);
+            border-radius: 999px;
+            min-height: 34px;
+            padding: 0 12px;
+            cursor: pointer;
+            transition: 160ms ease;
+        }
+
+        .voice-simulator-chip:hover {
+            border-color: rgba(18, 110, 90, 0.24);
+            color: var(--brand-strong);
+        }
+
+        .voice-simulator-status {
+            min-height: 22px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .voice-simulator-status[data-tone="ok"] {
+            color: var(--ok);
+        }
+
+        .voice-simulator-status[data-tone="warn"] {
+            color: var(--accent);
+        }
+
+        .voice-simulator-status[data-tone="bad"] {
+            color: var(--alert);
+        }
+
+        .voice-diagnostics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .reminder-panel-side {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .reminder-clock {
+            min-width: 176px;
+            padding: 12px 14px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(18, 110, 90, 0.12), rgba(255, 255, 255, 0.92));
+            border: 1px solid rgba(18, 110, 90, 0.14);
+            display: grid;
+            gap: 3px;
+            text-align: right;
+        }
+
+        .reminder-clock-label {
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--brand-strong);
+        }
+
+        .reminder-clock strong {
+            font-size: 24px;
+            line-height: 1;
+            color: var(--brand-strong);
+        }
+
+        .reminder-clock-date {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .reminder-queue {
+            align-content: start;
+        }
+
+        .reminder-queue .row {
+            grid-template-columns: 1fr auto auto auto;
+        }
+
+        .reminder-remove {
+            min-height: 34px;
+            padding: 0 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(191, 63, 49, 0.18);
+            background: rgba(191, 63, 49, 0.08);
+            color: var(--alert);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 160ms ease;
+        }
+
+        .reminder-remove:hover:not(:disabled) {
+            background: rgba(191, 63, 49, 0.14);
+        }
+
+        .reminder-remove:disabled {
+            opacity: 0.55;
+            cursor: wait;
+        }
+
+        .reminder-placeholder {
+            border-style: dashed;
+            background: rgba(255, 255, 255, 0.68);
+        }
+
+        .reminder-meta {
+            display: grid;
+            gap: 4px;
+        }
+
+        .reminder-meta strong {
+            margin: 0;
+        }
+
+        .reminder-note {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .voice-diagnostics-item {
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid rgba(77, 93, 110, 0.1);
+            display: grid;
+            gap: 6px;
+        }
+
+        .voice-diagnostics-item strong {
+            display: block;
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .voice-diagnostics-item span {
+            display: block;
+            font-size: 14px;
+            line-height: 1.65;
+            color: var(--ink);
+            word-break: break-word;
+        }
+
+        .live-chat {
+            max-height: 420px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .call-popup {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            z-index: 60;
+            width: min(360px, calc(100vw - 28px));
+            transform: translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 220ms ease, transform 220ms ease;
+        }
+
+        .call-popup.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .call-popup-card {
+            padding: 18px;
+            border-radius: 24px;
+            background:
+                radial-gradient(circle at top right, rgba(18, 110, 90, 0.18), transparent 40%),
+                linear-gradient(180deg, rgba(255, 252, 246, 0.98), rgba(245, 240, 232, 0.96));
+            border: 1px solid rgba(18, 110, 90, 0.14);
+            box-shadow: 0 26px 52px rgba(31, 41, 51, 0.2);
+        }
+
+        .call-popup-head {
+            display: flex;
+            align-items: start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .call-popup-head strong {
+            display: block;
+            font-size: 18px;
+            color: var(--brand-strong);
+        }
+
+        .call-popup-head span {
+            display: block;
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .call-popup-close {
+            border: 1px solid rgba(77, 93, 110, 0.12);
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--ink);
+            border-radius: 999px;
+            min-height: 34px;
+            padding: 0 12px;
+            cursor: pointer;
+        }
+
+        .call-popup-body {
+            display: grid;
+            gap: 6px;
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.74);
+            border: 1px solid rgba(77, 93, 110, 0.08);
+        }
+
+        .call-popup-body strong {
+            font-size: 16px;
+            color: var(--ink);
+        }
+
+        .call-popup-body span {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.65;
+        }
+
+        .fall-popup {
+            position: fixed;
+            left: 22px;
+            bottom: 22px;
+            z-index: 70;
+            width: min(420px, calc(100vw - 28px));
+            transform: translateY(24px) scale(0.98);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 220ms ease, transform 220ms ease;
+        }
+
+        .fall-popup.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        .fall-popup-card {
+            padding: 18px;
+            border-radius: 24px;
+            background:
+                radial-gradient(circle at top right, rgba(255, 160, 140, 0.22), transparent 38%),
+                linear-gradient(180deg, rgba(87, 20, 17, 0.97), rgba(46, 12, 12, 0.98));
+            border: 1px solid rgba(255, 208, 203, 0.18);
+            box-shadow: 0 28px 60px rgba(30, 12, 12, 0.34);
+            color: #fff3f1;
+            animation: alarmPulse 1.4s ease-in-out infinite;
+        }
+
+        .fall-popup-head {
+            display: flex;
+            align-items: start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .fall-popup-head strong {
+            display: block;
+            font-size: 18px;
+            color: #fff6f3;
+        }
+
+        .fall-popup-head span {
+            display: block;
+            margin-top: 4px;
+            color: rgba(255, 233, 229, 0.8);
+            font-size: 13px;
+        }
+
+        .fall-popup-close {
+            border: 1px solid rgba(255,255,255,0.14);
+            background: rgba(255,255,255,0.08);
+            color: #fff7f5;
+            border-radius: 999px;
+            min-height: 34px;
+            padding: 0 12px;
+            cursor: pointer;
+        }
+
+        .fall-popup-body {
+            display: grid;
+            gap: 8px;
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .fall-popup-body strong {
+            font-size: 16px;
+            color: #fff8f6;
+        }
+
+        .fall-popup-body span {
+            color: rgba(255, 238, 235, 0.9);
+            font-size: 13px;
+            line-height: 1.65;
+        }
+
+        @keyframes alarmPulse {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-2px); }
+        }
+
+        .field {
+            display: grid;
+            gap: 8px;
+        }
+
+        .field label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--brand-strong);
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        .input,
+        .textarea {
+            width: 100%;
+            border: 1px solid rgba(77, 93, 110, 0.16);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--ink);
+            font: inherit;
+            padding: 12px 14px;
+        }
+
+        .textarea {
+            min-height: 140px;
+            resize: vertical;
+            line-height: 1.7;
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .footer-note {
+            margin-top: 26px;
+            padding: 18px 20px;
+            border-radius: 20px;
+            color: #4d5d6e;
+            background: rgba(255,255,255,0.72);
+            border: 1px solid rgba(77, 93, 110, 0.1);
+            line-height: 1.7;
+        }
+
+        @media (max-width: 1080px) {
+            .hero,
+            .showcase,
+            .architecture,
+            .grid-3,
+            .grid-2,
+            .camera-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-copy p.lead {
+                max-width: none;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .page-shell {
+                width: min(100vw - 20px, 1240px);
+                padding-top: 16px;
+            }
+
+            .topbar {
+                border-radius: 24px;
+                padding: 16px;
+            }
+
+            .brand {
+                align-items: flex-start;
+            }
+
+            .topbar,
+            .status-header,
+            .section-head,
+            .panel-title,
+            .row {
+                grid-template-columns: 1fr;
+                display: grid;
+            }
+
+            .hero-copy,
+            .hero-status,
+            .camera-panel,
+            .showcase-panel,
+            .card {
+                padding: 20px;
+            }
+
+            .camera-stage {
+                min-height: 280px;
+            }
+
+            .hero-metrics {
+                grid-template-columns: 1fr;
+            }
+
+            .fall-alert-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .control-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .voice-diagnostics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .layer {
+                grid-template-columns: 1fr;
+            }
+
+            .nav {
+                justify-content: flex-start;
+            }
+
+            .row {
+                grid-template-columns: 1fr;
+            }
+
+            .reminder-panel-side {
+                display: grid;
+                justify-items: stretch;
+            }
+
+            .reminder-clock {
+                min-width: 0;
+                text-align: left;
+            }
+
+            .call-popup {
+                right: 10px;
+                left: 10px;
+                width: auto;
+                bottom: 10px;
+            }
+
+            .fall-popup {
+                right: 10px;
+                left: 10px;
+                width: auto;
+                bottom: 86px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page-shell">
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-badge">兴</div>
+            <div>
+                <h1>兴享智家老人看护智能体</h1>
+                <p>端侧陪伴智能体 · Python AgentCore 主链路 + Java 工具网关 + SQLite/HNSW</p>
+            </div>
+        </div>
+        <nav class="nav">
+            <a href="#capabilities">核心能力</a>
+            <a href="#demo">交互演示</a>
+            <a href="#camera-live">实时骨架</a>
+            <a href="#voice-lab">语音实验台</a>
+            <a href="#operations">健康管理</a>
+            <a href="#architecture">系统架构</a>
+            <a href="/family.html">家属助手</a>
+            <a href="/admin.html">管理后台</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-panel hero-copy">
+            <span class="eyebrow">家庭场景推荐方案</span>
+            <h2>在端侧算力约束下，把老人看护做成可落地、可演示、可持续运行的智能体系统。</h2>
+            <p class="lead">
+                面向老人、家属与护理人员，提供自然语言多轮对话、用药提醒、健康记录、家居控制、摔倒与吃药检测、家属转达和本地知识检索。
+                当前主链路已经升级为 Python 端侧 Agent：ASR、意图路由、任务规划、本地工具、隐私脱敏、RAG 检索与必要时上云回复统一在一条运行时里完成。
+            </p>
+            <div class="hero-actions">
+                <a class="button" href="#demo">查看交互演示</a>
+                <a class="button secondary" href="#architecture">查看系统架构</a>
+                <a class="button secondary" href="/family.html">进入家属助手</a>
+            </div>
+            <div class="hero-metrics">
+                <div class="metric">
+                    <strong>4GB</strong>
+                    <span>围绕端侧设备可承载内存预算设计，优先复用轻量模型与本地索引。</span>
+                </div>
+                <div class="metric">
+                    <strong>多轮</strong>
+                    <span>支持任务续办、补参澄清、提醒修改、家属转达与风险确认流程。</span>
+                </div>
+                <div class="metric">
+                    <strong>本地优先</strong>
+                    <span>SQLite 结构化记忆 + HNSW 检索 + YOLO / ASR / TTS / Mask 本地链路。</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-panel hero-status">
+            <div class="status-header">
+                <div>
+                    <h3>实时运行状态</h3>
+                    <p>页面直接探测当前 Docker 启动的本地服务状态。</p>
+                </div>
+                <div class="pulse" title="实时探测中"></div>
+            </div>
+            <div class="status-grid">
+                <div class="status-card">
+                    <div class="status-top">
+                        <div class="status-name">Java 工具网关</div>
+                        <div class="status-pill warn" id="agent-status-pill">检测中</div>
+                    </div>
+                    <code>GET /actuator/health</code>
+                    <div class="subtle" id="agent-status-text">等待状态返回</div>
+                </div>
+                <div class="status-card">
+                    <div class="status-top">
+                        <div class="status-name">Python Agent 服务</div>
+                        <div class="status-pill warn" id="model-status-pill">检测中</div>
+                    </div>
+                    <code>GET http://localhost:8000/health</code>
+                    <div class="subtle" id="model-status-text">等待状态返回</div>
+                </div>
+                <div class="status-card">
+                    <div class="status-top">
+                        <div class="status-name">首页静态托管</div>
+                        <div class="status-pill warn" id="page-status-pill">检测中</div>
+                    </div>
+                    <code>GET /</code>
+                    <div class="subtle" id="page-status-text">验证当前页面是否由 8080 返回</div>
+                </div>
+            </div>
+            <div class="status-note" id="status-summary">
+                正在汇总本地运行结果，用于展示系统是否具备“Python Agent 主链路 + Java 工具网关 + 前端首页”完整链路。
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="capabilities">
+        <div class="section-head">
+            <div>
+                <div class="kicker">Capabilities</div>
+                <h3>围绕当前实现整理的核心能力</h3>
+                <p>这里展示的是已经接入前后端联调的真实能力，不再沿用早期“Java 编排 + Python 子能力”的旧叙述。</p>
+            </div>
+        </div>
+        <div class="grid-3">
+            <article class="card">
+                <span class="card-tag">Agent 主链路</span>
+                <h4>语音理解、规划与自然回复</h4>
+                <p>支持老人通过语音或文本进入同一条 Agent 流程，在端侧完成 ASR、意图路由、任务规划，并按需接入云端生成更自然的回复。</p>
+                <ul class="mini-list">
+                    <li><span class="dot"></span>闲聊、天气问答、摘要类请求可直接走云端自然生成</li>
+                    <li><span class="dot"></span>本地能拦截的提醒、家居控制优先工具执行，减少一次模型决策</li>
+                    <li><span class="dot"></span>保留 Agent trace，可看到是否上云、是否 RAG、是否调用工具</li>
+                </ul>
+            </article>
+            <article class="card">
+                <span class="card-tag">健康与记忆</span>
+                <h4>用药提醒、记录查询与本地知识检索</h4>
+                <p>围绕用药计划、健康指标、聊天记录和文档知识库形成端侧记忆层，采用 SQLite 持久化、HNSW 向量索引和增量检索。</p>
+                <ul class="mini-list">
+                    <li><span class="dot"></span>自然语言设置、取消、查询提醒并同步运行时队列</li>
+                    <li><span class="dot"></span>本地 RAG 支持知识导入、切块、向量存储与检索增强</li>
+                    <li><span class="dot"></span>家属助手可读取最近聊天、提醒和风险记录生成近况摘要</li>
+                </ul>
+            </article>
+            <article class="card">
+                <span class="card-tag">视觉与联动</span>
+                <h4>摔倒检测、吃药跟踪与家属协同</h4>
+                <p>采用端侧视频分析与规则判定触发风险事件或吃药跟踪，再进入提醒确认、动作回执、家属转达和前端联动展示。</p>
+                <ul class="mini-list">
+                    <li><span class="dot"></span>支持摄像头实时或视频文件输入</li>
+                    <li><span class="dot"></span>摔倒与吃药检测结果会同步进入对话、提醒和事件面板</li>
+                    <li><span class="dot"></span>家属转达、电话弹窗和设备状态都能在前端实时看到</li>
+                </ul>
+            </article>
+        </div>
+    </section>
+
+    <section class="section showcase" id="demo">
+        <div class="showcase-panel chat-shell">
+            <div class="panel-title">
+                <div>
+                    <h4>交互演示</h4>
+                    <div class="subtle">按当前 VoiceAgentPipeline 与 AgentCore 真实链路整理的典型流程</div>
+                </div>
+                <span class="badge ok">MVP 演示态</span>
+            </div>
+            <div class="chat-window" id="chat-window">
+                <div class="bubble user">
+                    <small>用户</small>
+                    每天早上 8 点提醒我吃降压药。
+                </div>
+                <div class="bubble agent">
+                    <small>智能体</small>
+                    已识别为用药提醒设置。我会保留“降压药”这个药名，并为您确认提醒时间；如果您愿意，也可以继续补充剂量信息。
+                </div>
+                <div class="bubble user">
+                    <small>用户</small>
+                    先按一片记录，另外帮我查下最近三天血压。
+                </div>
+                <div class="bubble agent">
+                    <small>智能体</small>
+                    已创建每日 08:00 的用药提醒。最近三天血压整体偏稳，今日早晨收缩压 136 mmHg；这部分记录来自本地数据库，如需我也可以继续结合云端做更自然的说明。
+                </div>
+            </div>
+            <div class="chat-actions">
+                <button class="chip" data-script="medication">演示用药提醒</button>
+                <button class="chip" data-script="record">演示健康查询</button>
+                <button class="chip" data-script="fall">演示摔倒告警</button>
+                <button class="chip" data-script="utility">演示天气资讯</button>
+            </div>
+        </div>
+
+        <div class="showcase-panel">
+            <div class="data-stack">
+                <div>
+                    <div class="panel-title">
+                        <div>
+                            <h4>今日看护概览</h4>
+                            <div class="subtle">强调老人端、家属页与运行时事件面板三处信息能对得上</div>
+                        </div>
+                        <span class="badge warn">需关注</span>
+                    </div>
+                    <div class="record-table">
+                        <div class="row">
+                            <div>
+                                <strong>血压记录</strong>
+                                <span>最近一次：136 / 84 mmHg，今日 07:42</span>
+                            </div>
+                            <span class="badge ok">已记录</span>
+                            <span class="subtle">连续 3 天</span>
+                        </div>
+                        <div class="row">
+                            <div>
+                                <strong>用药执行</strong>
+                                <span>早间降压药 08:00，等待提醒回执与吃药动作检测反馈</span>
+                            </div>
+                            <span class="badge warn">待确认</span>
+                            <span class="subtle">提醒与 YOLO 跟踪联动</span>
+                        </div>
+                        <div class="row">
+                            <div>
+                                <strong>风险监测</strong>
+                                <span>摔倒检测在线，最近 24 小时无高危事件，吃药动作跟踪可用</span>
+                            </div>
+                            <span class="badge ok">运行中</span>
+                            <span class="subtle">事件可回写对话</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="panel-title">
+                        <div>
+                            <h4>应急联动流程</h4>
+                            <div class="subtle">风险链路和家属联动优先稳定，本地动作不依赖云端可用性</div>
+                        </div>
+                    </div>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <strong>1. 风险事件生成</strong>
+                            <span>视频分析发现疑似摔倒，生成 <code>fall_detected</code> 事件。</span>
+                        </div>
+                        <div class="timeline-item">
+                            <strong>2. 本地确认与倒计时</strong>
+                            <span>界面和语音提示老人确认，避免误报直接触发求助。</span>
+                        </div>
+                        <div class="timeline-item">
+                            <strong>3. 紧急联系人通知</strong>
+                            <span>若无反馈，按优先级通知家属/护理人员，保留事件日志。</span>
+                        </div>
+                        <div class="timeline-item">
+                            <strong>4. 对话解释与回执</strong>
+                            <span>向家属说明何时、何地、为什么触发告警，并在家属页保留摘要与回执。</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="camera-live">
+        <div class="showcase-panel camera-panel">
+            <div class="panel-title">
+                <div>
+                    <h4>实时骨架监控画面</h4>
+                    <div class="subtle">CPU 模式下直接读取摄像头，并把骨架叠加后的结果回传到前端页面</div>
+                </div>
+                <span class="badge ok" id="camera-feed-badge">等待连接</span>
+            </div>
+            <div class="camera-shell">
+                <div class="camera-stage" id="camera-stage">
+                    <img
+                        class="camera-stream"
+                        id="camera-stream"
+                        alt="摄像头骨架监控画面"
+                    >
+
+                    <div class="camera-placeholder" id="camera-placeholder">
+                        正在等待后端 MJPEG 流连接。<br>
+                        页面会自动连接 Python 服务的实时骨架叠加视频流。
+                    </div>
+                </div>
+                <div class="camera-sidebar">
+                    <p class="camera-copy" id="camera-copy">
+                        这一路画面来自 Python 服务的实时 MJPEG 流。后端通过 OpenCV 读取 WSL 系统摄像头，经 YOLO 骨架检测后叠加结果回传到前端。
+                    </p>
+                    <div class="camera-actions">
+                        <button class="button" id="camera-connect">连接 MJPEG 流</button>
+                        <button class="button secondary" id="camera-reload">重新连接</button>
+                        <button class="button secondary" id="camera-stop">停止画面</button>
+                    </div>
+                    <div class="camera-meta">
+                        <div class="row">
+                            <div>
+                                <strong>输入源</strong>
+                                <span>WSL 系统摄像头 (OpenCV + MJPEG)</span>
+                            </div>
+                            <span class="badge ok">backend</span>
+                        </div>
+                        <div class="row">
+                            <div>
+                                <strong>推理模式</strong>
+                                <span id="camera-runtime-text">ONNXRuntime / 运行时检测中</span>
+                            </div>
+                            <span class="badge warn" id="camera-runtime-badge">检测中</span>
+                        </div>
+                        <div class="row">
+                            <div>
+                                <strong>视频接口</strong>
+                                <span>后端 MJPEG 流，Python 服务实时骨架叠加</span>
+                            </div>
+                            <span class="badge ok">8000</span>
+                        </div>
+                    </div>
+                    <div class="camera-note" id="camera-note">
+                        画面由后端 Python 服务通过 OpenCV 读取系统摄像头并实时推送 MJPEG 流，无需浏览器授权。
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section grid-2" id="voice-lab">
+        <article class="card">
+            <div class="panel-title">
+                <div>
+                    <h4>对话与家居联动</h4>
+                    <div class="subtle">把模型回复、真实工具执行回执和家居状态放在同一页核对</div>
+                </div>
+                <span class="badge warn" id="home-sync-badge">待同步</span>
+            </div>
+            <div class="smart-home-hub">
+                <div class="hub-summary">
+                    <div class="row">
+                        <div>
+                            <strong>实时监听状态</strong>
+                            <span id="voice-runtime-note">等待运行时返回</span>
+                        </div>
+                        <span class="badge warn" id="voice-runtime-badge">检测中</span>
+                    </div>
+                    <div class="row">
+                        <div>
+                            <strong>语音栈可用性</strong>
+                            <span id="voice-stack-note">等待状态返回</span>
+                        </div>
+                        <span class="badge warn" id="voice-stack-badge">检测中</span>
+                    </div>
+                    <div class="row">
+                        <div>
+                            <strong>最近工具回执</strong>
+                            <span id="home-last-command-text">还没有收到工具执行事件</span>
+                        </div>
+                        <span class="badge warn" id="home-last-command-badge">待命</span>
+                    </div>
+                </div>
+                <div class="camera-note" id="home-sync-note">
+                    这里的按钮状态会同时接受两类更新：手动点击后的网关返回，以及语音链路 `tool_executed` 的实时回执。
+                </div>
+                <div class="camera-note" id="voice-stack-detail">
+                    组件详情等待返回。
+                </div>
+                <div class="control-grid" id="home-control-grid">
+                    <article class="control-card" data-device="light" data-location="客厅">
+                        <div class="control-meta">
+                            <div>
+                                <strong>客厅灯</strong>
+                                <span>当前状态：关闭</span>
+                            </div>
+                            <div class="device-icon">💡</div>
+                        </div>
+                        <div class="control-actions">
+                            <button class="mini-button" data-action="打开">打开</button>
+                            <button class="mini-button active" data-action="关闭">关闭</button>
+                        </div>
+                    </article>
+
+                    <article class="control-card" data-device="light" data-location="卧室">
+                        <div class="control-meta">
+                            <div>
+                                <strong>卧室灯</strong>
+                                <span>当前状态：关闭</span>
+                            </div>
+                            <div class="device-icon">🛏️</div>
+                        </div>
+                        <div class="control-actions">
+                            <button class="mini-button" data-action="打开">打开</button>
+                            <button class="mini-button active" data-action="关闭">关闭</button>
+                        </div>
+                    </article>
+
+                    <article class="control-card" data-device="curtain" data-location="客厅">
+                        <div class="control-meta">
+                            <div>
+                                <strong>客厅窗帘</strong>
+                                <span>当前状态：关闭</span>
+                            </div>
+                            <div class="device-icon">🪟</div>
+                        </div>
+                        <div class="control-actions">
+                            <button class="mini-button" data-action="打开">打开</button>
+                            <button class="mini-button active" data-action="关闭">关闭</button>
+                        </div>
+                    </article>
+
+                    <article class="control-card" data-device="ac" data-location="客厅">
+                        <div class="control-meta">
+                            <div>
+                                <strong>客厅空调</strong>
+                                <span>当前状态：关闭</span>
+                            </div>
+                            <div class="device-icon">❄️</div>
+                        </div>
+                        <div class="temperature-actions">
+                            <button class="mini-button" data-temperature="24">24°C</button>
+                            <button class="mini-button" data-temperature="26">26°C</button>
+                            <button class="mini-button" data-temperature="28">28°C</button>
+                            <button class="mini-button active" data-action="关闭">关闭</button>
+                        </div>
+                    </article>
+
+                    <article class="control-card" data-device="tv" data-location="客厅">
+                        <div class="control-meta">
+                            <div>
+                                <strong>客厅电视</strong>
+                                <span>当前状态：关闭</span>
+                            </div>
+                            <div class="device-icon">📺</div>
+                        </div>
+                        <div class="control-actions">
+                            <button class="mini-button" data-action="打开">打开</button>
+                            <button class="mini-button active" data-action="关闭">关闭</button>
+                        </div>
+                    </article>
+
+                    <article class="control-card" data-device="music" data-location="客厅">
+                        <div class="control-meta">
+                            <div>
+                                <strong>陪伴音乐</strong>
+                                <span>当前状态：关闭</span>
+                            </div>
+                            <div class="device-icon">🎵</div>
+                        </div>
+                        <div class="control-actions">
+                            <button class="mini-button" data-action="打开" data-genre="轻音乐">轻音乐</button>
+                            <button class="mini-button" data-action="打开" data-genre="戏曲">戏曲</button>
+                            <button class="mini-button active" data-action="关闭">停止</button>
+                        </div>
+                    </article>
+                </div>
+                <div class="control-log" id="home-command-log">
+                    <div class="log-item">
+                        <strong>等待工具回执</strong>
+                        <span>模型真正调用了灯光、窗帘、空调等工具后，这里会实时追加执行记录。</span>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="panel-title">
+                <div>
+                    <h4>实时语音对话</h4>
+                    <div class="subtle">服务启动后由本机麦克风常驻监听，前端只展示识别出的用户话语与系统回复</div>
+                </div>
+                <span class="badge warn" id="voice-feed-badge">等待连接</span>
+            </div>
+            <div class="voice-monitor">
+                <div class="camera-note" id="voice-feed-note">
+                    页面会通过 SSE 持续订阅 Python 运行时事件。只要后端麦克风正在监听，用户说话后这里会自动追加识别文本与系统回复。
+                </div>
+                <details class="voice-simulator" id="voice-simulator-panel">
+                    <summary>
+                        <div class="voice-simulator-title">
+                            <strong>文本模拟麦克风</strong>
+                            <span>默认收起。输入一句测试文本后，页面会走和唤醒词语音链路相同的理解、工具执行和 SSE 展示流程。</span>
+                        </div>
+                        <span class="voice-simulator-toggle">展开测试</span>
+                    </summary>
+                        <div class="voice-simulator-body">
+                        <div class="voice-simulator-form">
+                            <div class="voice-simulator-actions">
+                                <div class="voice-simulator-hint">后端运行时使用系统硬件麦克风 (PyAudio) 常驻监听，无需浏览器录音权限。</div>
+                                <button class="button" id="browser-mic-toggle" type="button">WSL 硬件麦克风</button>
+                            </div>
+                            <div class="voice-simulator-status" id="browser-mic-status">使用系统麦克风(PyAudio)，无需浏览器授权。</div>
+                        </div>
+                        <div class="voice-simulator-form" id="voice-simulator-form">
+                            <textarea
+                                class="voice-simulator-input"
+                                id="voice-simulator-input"
+                                placeholder="比如：打开客厅灯 / 我今天心情不太好 / 一加一等于多少"
+                            ></textarea>
+                            <div class="voice-simulator-actions">
+                                <div class="voice-simulator-hint">未带唤醒词时，前端会自动补成"小智，……"再发给运行时。</div>
+                                <button class="button" id="voice-simulator-submit" type="button">发送测试语句</button>
+                            </div>
+                        </div>
+                        <div class="voice-simulator-examples">
+                            <button class="voice-simulator-chip" type="button" data-text="打开客厅灯">打开客厅灯</button>
+                            <button class="voice-simulator-chip" type="button" data-text="关掉卧室灯">关掉卧室灯</button>
+                            <button class="voice-simulator-chip" type="button" data-text="帮我给女儿打个电话">联系女儿</button>
+                            <button class="voice-simulator-chip" type="button" data-text="我今天心情不太好">普通聊天</button>
+                            <button class="voice-simulator-chip" type="button" data-text="一加一等于多少">简单问答</button>
+                        </div>
+                        <div class="voice-simulator-status" id="voice-simulator-status">待命中。你可以直接输入一句话测试当前语音链路。</div>
+                    </div>
+                </details>
+                <div class="voice-diagnostics">
+                    <div class="panel-title">
+                        <div>
+                            <h4>语音诊断面板</h4>
+                            <div class="subtle">展示当前状态、最近一次识别/路由结果，以及每个阶段的耗时。</div>
+                        </div>
+                    </div>
+                    <div class="voice-diagnostics-grid">
+                        <div class="voice-diagnostics-item">
+                            <strong>当前状态</strong>
+                            <span id="voice-state-text">待唤醒</span>
+                        </div>
+                        <div class="voice-diagnostics-item">
+                            <strong>最近路由</strong>
+                            <span id="voice-last-route">--</span>
+                        </div>
+                        <div class="voice-diagnostics-item">
+                            <strong>最近 ASR</strong>
+                            <span id="voice-last-asr">--</span>
+                        </div>
+                        <div class="voice-diagnostics-item">
+                            <strong>最近意图 / 槽位</strong>
+                            <span id="voice-last-intent">--</span>
+                        </div>
+                        <div class="voice-diagnostics-item">
+                            <strong>最近 Agent Trace</strong>
+                            <span id="voice-agent-trace">--</span>
+                        </div>
+                        <div class="voice-diagnostics-item">
+                            <strong>ASR / Intent</strong>
+                            <span id="voice-latency-asr">--</span>
+                        </div>
+                        <div class="voice-diagnostics-item">
+                            <strong>LLM / Tool / TTS / Total</strong>
+                            <span id="voice-latency-total">--</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="fall-alert-console" id="fall-alert-console" data-state="idle">
+                    <div class="fall-alert-hero">
+                        <div>
+                            <span class="fall-alert-kicker">Fall Sentinel</span>
+                            <h5 id="fall-alert-title">当前未发现摔倒告警</h5>
+                            <p class="fall-alert-detail" id="fall-alert-detail">
+                                实时监测启动后，如果检测到疑似摔倒，这里会立即高亮显示位置、置信度与联动状态。
+                            </p>
+                        </div>
+                        <span class="badge warn" id="fall-alert-badge">待命中</span>
+                    </div>
+                    <div class="fall-alert-grid">
+                        <div class="fall-alert-metric">
+                            <strong>监测模式</strong>
+                            <span id="fall-alert-mode">等待运行时返回</span>
+                        </div>
+                        <div class="fall-alert-metric">
+                            <strong>位置 / 来源</strong>
+                            <span id="fall-alert-location">客厅 / 未触发</span>
+                        </div>
+                        <div class="fall-alert-metric">
+                            <strong>置信度</strong>
+                            <span id="fall-alert-confidence">--</span>
+                        </div>
+                    </div>
+                    <div class="fall-alert-note" id="fall-alert-note">
+                        目前前端会优先监听真实摄像头跌倒事件；如果摄像头不可用，按钮仍可手动注入一条测试告警，便于现场验证。
+                    </div>
+                    <div class="fall-alert-actions">
+                        <button class="button secondary" id="fall-alert-test">模拟摔倒告警</button>
+                    </div>
+                </div>
+                <div class="chat-window live-chat" id="voice-conversation-feed">
+                    <div class="bubble system">
+                        <small>运行时</small>
+                        等待实时语音链路推送第一条对话。
+                    </div>
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <section class="section grid-2" id="operations">
+        <article class="card">
+            <div class="panel-title">
+                <div>
+                    <h4>提醒与健康记录</h4>
+                    <div class="subtle">本地提醒任务队列会在到点后自动推送到对话窗口并触发 TTS 播报</div>
+                </div>
+                <div class="reminder-panel-side">
+                    <div class="reminder-clock">
+                        <span class="reminder-clock-label">当前时间</span>
+                        <strong id="reminder-clock-time">--:--:--</strong>
+                        <span class="reminder-clock-date" id="reminder-clock-date">--</span>
+                    </div>
+                    <span class="badge ok">任务队列</span>
+                </div>
+            </div>
+            <div class="camera-note">
+                通过语音或文本创建 `set_reminder` 后，这里会实时出现新的提醒任务；时间一到，系统会把提醒推送进当前对话并自动播报。
+            </div>
+            <div class="schedule-list reminder-queue" id="reminder-queue">
+                <div class="row reminder-placeholder" id="reminder-queue-placeholder">
+                    <div class="reminder-meta">
+                        <strong>等待新提醒</strong>
+                        <span>可以直接说“提醒我今天下午三点量血压”或“每天八点提醒我吃药”。</span>
+                    </div>
+                    <span class="badge warn">待创建</span>
+                    <span class="subtle">新任务会出现在这里</span>
+                </div>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="panel-title">
+                <div>
+                    <h4>角色与价值</h4>
+                    <div class="subtle">方便答辩时解释项目面对的用户与痛点</div>
+                </div>
+                <span class="badge alert">答辩重点</span>
+            </div>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <strong>老人</strong>
+                    <span>减少忘药、忘测、突发风险无人响应的情况，操作方式更自然。</span>
+                </div>
+                <div class="timeline-item">
+                    <strong>家属</strong>
+                    <span>同步掌握老人安全状态、用药规律和健康趋势，降低信息不对称。</span>
+                </div>
+                <div class="timeline-item">
+                    <strong>护理人员 / 社区</strong>
+                    <span>以更低成本完成基础记录、异常告警和日常看护协作。</span>
+                </div>
+                <div class="timeline-item">
+                    <strong>项目价值</strong>
+                    <span>突出"低资源、低成本、可演示、隐私友好"的端侧智能体落地能力。</span>
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <section class="section" id="architecture">
+        <div class="section-head">
+            <div>
+                <div class="kicker">Architecture</div>
+                <h3>系统实现路线</h3>
+                <p>当前已经收敛为“Python 端侧 Agent 主服务 + Java 工具网关 + SQLite/HNSW 记忆层”的结构，重点是本地优先、按需上云、全链路可观测。</p>
+            </div>
+        </div>
+        <div class="architecture">
+            <div class="arch-layers">
+                <div class="layer">
+                    <strong>交互层</strong>
+                    <p>Web 前端、实时语音入口与家属助手页共同接收输入，展示对话、运行时事件、提醒队列、摄像头流和送达回执。</p>
+                </div>
+                <div class="layer">
+                    <strong>Python Agent 主服务</strong>
+                    <p>负责 VoiceAgentPipeline、AgentCore、Planner、Mask、Memory、RAG、ASR、TTS、YOLO 视觉检测与运行时事件发布，是现在的主服务流程。</p>
+                </div>
+                <div class="layer">
+                    <strong>Java 工具与数据网关</strong>
+                    <p>负责提醒、联系人、设备控制、历史消息和部分外部服务代理，对 Python 暴露统一工具接口，对前端提供稳定访问入口。</p>
+                </div>
+                <div class="layer">
+                    <strong>本地记忆与检索</strong>
+                    <p>SQLite 保存聊天、提醒、风险事件、知识切块和用户记忆，HNSW 负责向量检索；云端调用前先做端侧脱敏，再按需发送摘要或检索结果。</p>
+                </div>
+            </div>
+            <div class="notes">
+                <article class="card">
+                    <span class="card-tag">工程策略</span>
+                    <h4>为什么现在这样拆</h4>
+                    <p>把规划、脱敏、记忆和 RAG 都收回 Python 端侧 Agent 后，语音主流程更连贯；而提醒、联系人、设备等强执行能力继续通过 Java 网关保持稳定和易接前端。</p>
+                </article>
+                <article class="card">
+                    <span class="card-tag">隐私与成本</span>
+                    <h4>为什么适合赛题</h4>
+                    <p>本地优先处理健康信息、人名地名账号等敏感片段，只有闲聊、摘要、复杂问答或需要更自然表达时才把脱敏文本送上云端，更符合 ≤6 TOPS / 4GB 的约束和隐私要求。</p>
+                </article>
+                <article class="card">
+                    <span class="card-tag">演示建议</span>
+                    <h4>建议 3 分钟 Demo 节奏</h4>
+                    <p>先展示服务就绪，再演示语音对话与家居控制、提醒创建与自动播报、家属转达与家属摘要，最后展示摔倒/吃药检测和本地记忆检索。</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <div class="footer-note">
+        当前页面可作为 `http://127.0.0.1:8080/` 的演示首页使用。实时状态卡片、语音实验台、摄像头区域、提醒队列和家属转达提示都直接围绕当前“Python Agent 主链路 + Java 工具网关”的联调场景设计。
+    </div>
+</div>
+
+<div class="call-popup" id="call-popup" aria-live="polite" aria-hidden="true">
+    <div class="call-popup-card">
+        <div class="call-popup-head">
+            <div>
+                <strong>电话工具已触发</strong>
+                <span>前端弹窗只负责提示当前正在联系谁</span>
+            </div>
+            <button class="call-popup-close" id="call-popup-close" type="button">知道了</button>
+        </div>
+        <div class="call-popup-body">
+            <strong id="call-popup-target">正在拨号</strong>
+            <span id="call-popup-detail">等待电话工具返回联系人信息。</span>
+        </div>
+    </div>
+</div>
+
+<div class="fall-popup" id="fall-popup" aria-live="assertive" aria-hidden="true">
+    <div class="fall-popup-card">
+        <div class="fall-popup-head">
+            <div>
+                <strong>检测到疑似摔倒</strong>
+                <span>前端已收到 YOLO 跌倒告警事件</span>
+            </div>
+            <button class="fall-popup-close" id="fall-popup-close" type="button">知道了</button>
+        </div>
+        <div class="fall-popup-body">
+            <strong id="fall-popup-target">正在启动风险处理流程</strong>
+            <span id="fall-popup-detail">等待风险事件详情。</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    const scripts = {
+        medication: [
+            { role: "user", text: "帮我把降压药提醒改成每天晚上 8 点。" },
+            { role: "agent", text: "已定位到刚才创建的提醒任务，新的执行时间为每日 20:00。我会保留药名和剂量信息，并在当天晚间再次提醒。" }
+        ],
+        record: [
+            { role: "user", text: "查询最近一周的血糖记录，并告诉我有没有异常。" },
+            { role: "agent", text: "最近一周共记录 6 次血糖，空腹值整体在 5.8 到 6.6 mmol/L 之间，波动不大。昨日晚间略高，建议关注晚餐后活动量。" }
+        ],
+        fall: [
+            { role: "user", text: "开启老人摔倒检测，发现异常时先提醒本人，再联系家属。" },
+            { role: "agent", text: "已进入风险监测模式。若出现疑似摔倒，我会先本地倒计时确认；若未收到反馈，再按优先级通知家属并写入事件日志。" }
+        ],
+        utility: [
+            { role: "user", text: "今天适合带老人出门散步吗？顺便播报一下天气。" },
+            { role: "agent", text: "今天本地天气晴转多云，温度 18 到 25 摄氏度，风力较小，适合短时散步。建议在上午或傍晚进行，避免正午暴晒。" }
+        ]
+    };
+
+    const chatWindow = document.getElementById("chat-window");
+
+    function createBubble(role, text) {
+        const bubble = document.createElement("div");
+        bubble.className = "bubble " + role;
+        const label = role === "user" ? "用户" : "智能体";
+        bubble.innerHTML = "<small>" + label + "</small>" + text;
+        return bubble;
+    }
+
+    document.querySelectorAll(".chip").forEach((button) => {
+        button.addEventListener("click", () => {
+            const script = scripts[button.dataset.script];
+            if (!script) return;
+            script.forEach((item, index) => {
+                window.setTimeout(() => {
+                    chatWindow.appendChild(createBubble(item.role, item.text));
+                    chatWindow.scrollTop = chatWindow.scrollHeight;
+                }, index * 220);
+            });
+        });
+    });
+
+    // voiceSimulatorForm submit & chip listeners — registered after DOM refs below
+
+    function setPill(id, tone, text) {
+        const el = document.getElementById(id);
+        el.className = "status-pill " + tone;
+        el.textContent = text;
+    }
+
+    const cameraStage = document.getElementById("camera-stage");
+    const cameraStream = document.getElementById("camera-stream");
+    const cameraBadge = document.getElementById("camera-feed-badge");
+    const cameraNote = document.getElementById("camera-note");
+    const cameraCopy = document.getElementById("camera-copy");
+    const cameraRuntimeText = document.getElementById("camera-runtime-text");
+    const cameraRuntimeBadge = document.getElementById("camera-runtime-badge");
+    const voiceConversationFeed = document.getElementById("voice-conversation-feed");
+    const voiceFeedNote = document.getElementById("voice-feed-note");
+    const voiceSimulatorPanel = document.getElementById("voice-simulator-panel");
+    const voiceSimulatorForm = document.getElementById("voice-simulator-form");
+    const voiceSimulatorInput = document.getElementById("voice-simulator-input");
+    const voiceSimulatorSubmit = document.getElementById("voice-simulator-submit");
+    const voiceSimulatorStatus = document.getElementById("voice-simulator-status");
+    const browserMicToggle = document.getElementById("browser-mic-toggle");
+    browserMicToggle.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        setBrowserMicStatus("使用系统麦克风(PyAudio)，无需浏览器授权。", "ok");
+    });
+    const browserMicStatus = document.getElementById("browser-mic-status");
+    const fallAlertConsole = document.getElementById("fall-alert-console");
+    const fallAlertTitle = document.getElementById("fall-alert-title");
+    const fallAlertDetail = document.getElementById("fall-alert-detail");
+    const fallAlertBadge = document.getElementById("fall-alert-badge");
+    const fallAlertMode = document.getElementById("fall-alert-mode");
+    const fallAlertLocation = document.getElementById("fall-alert-location");
+    const fallAlertConfidence = document.getElementById("fall-alert-confidence");
+    const fallAlertNote = document.getElementById("fall-alert-note");
+    const homeSyncBadge = document.getElementById("home-sync-badge");
+    const homeSyncNote = document.getElementById("home-sync-note");
+    const voiceStackDetail = document.getElementById("voice-stack-detail");
+    const homeLastCommandText = document.getElementById("home-last-command-text");
+    const homeLastCommandBadge = document.getElementById("home-last-command-badge");
+    const homeCommandLog = document.getElementById("home-command-log");
+    const voiceStateText = document.getElementById("voice-state-text");
+    const voiceLastAsr = document.getElementById("voice-last-asr");
+    const voiceLastIntent = document.getElementById("voice-last-intent");
+    const voiceLastRoute = document.getElementById("voice-last-route");
+    const voiceAgentTrace = document.getElementById("voice-agent-trace");
+    const voiceLatencyAsr = document.getElementById("voice-latency-asr");
+    const voiceLatencyTotal = document.getElementById("voice-latency-total");
+    const reminderQueue = document.getElementById("reminder-queue");
+    const reminderQueuePlaceholder = document.getElementById("reminder-queue-placeholder");
+    const reminderClockTime = document.getElementById("reminder-clock-time");
+    const reminderClockDate = document.getElementById("reminder-clock-date");
+    const callPopup = document.getElementById("call-popup");
+    const callPopupTarget = document.getElementById("call-popup-target");
+    const callPopupDetail = document.getElementById("call-popup-detail");
+    const callPopupClose = document.getElementById("call-popup-close");
+    const fallPopup = document.getElementById("fall-popup");
+    const fallPopupTarget = document.getElementById("fall-popup-target");
+    const fallPopupDetail = document.getElementById("fall-popup-detail");
+    const fallPopupClose = document.getElementById("fall-popup-close");
+    let runtimeEventSource = null;
+    let runtimePollTimer = null;
+    let runtimeLatestEventId = 0;
+    let callPopupTimer = null;
+    let fallPopupTimer = null;
+    const renderedConversationTurns = new Set();
+    const audioPlaybackQueue = [];
+    let audioPlaybackBusy = false;
+    let audioPlaybackUnlocked = false;
+    const voiceAudioPlayer = new Audio();
+
+    function unlockVoicePlayback() {
+        if (audioPlaybackUnlocked) return;
+        audioPlaybackUnlocked = true;
+        voiceAudioPlayer.muted = false;
+        if (audioPlaybackQueue.length) {
+            playNextVoiceAudio();
+        }
+    }
+
+    document.addEventListener("pointerdown", unlockVoicePlayback, { once: true });
+    document.addEventListener("keydown", unlockVoicePlayback, { once: true });
+    if (callPopupClose) {
+        callPopupClose.addEventListener("click", hidePhoneCallPopup);
+    }
+    if (fallPopupClose) {
+        fallPopupClose.addEventListener("click", hideFallAlertPopup);
+    }
+
+    function formatVoiceCompute(component) {
+        const compute = String((component || {}).compute || "").toLowerCase();
+        if (compute === "gpu") return "GPU";
+        if (compute === "cpu") return "CPU";
+        return "未知";
+    }
+
+    function formatVoiceComponentSummary(label, component) {
+        if (!component || !component.available) {
+            return label + " 未就绪";
+        }
+        const runtime = component.runtime || component.backend || "unknown";
+        const provider = component.provider || ((component.providers || []).join("/") || "default");
+        const detail = component.detail ? " · " + component.detail : "";
+        return label + " " + formatVoiceCompute(component) + " · " + runtime + " · " + provider + detail;
+    }
+
+    voiceSimulatorSubmit.addEventListener("click", async (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        await submitVoiceSimulation(voiceSimulatorInput.value);
+    });
+
+    voiceSimulatorInput.addEventListener("keydown", async (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            await submitVoiceSimulation(voiceSimulatorInput.value);
+        }
+    });
+
+    document.querySelectorAll(".voice-simulator-chip").forEach((button) => {
+        button.addEventListener("click", () => {
+            const text = button.dataset.text || "";
+            voiceSimulatorInput.value = text;
+            voiceSimulatorInput.focus();
+            setVoiceSimulatorStatus("已填入示例语句，可直接发送或继续修改。", "warn");
+        });
+    });
+
+    function setVoiceSimulatorStatus(message, tone) {
+        voiceSimulatorStatus.textContent = message;
+        voiceSimulatorStatus.dataset.tone = tone || "warn";
+    }
+
+    function normalizeWakeText(rawText) {
+        const text = String(rawText || "").trim();
+        if (!text) return "";
+        return text.startsWith("小智") ? text : ("小智，" + text);
+    }
+
+    async function submitVoiceSimulation(rawText) {
+        const raw = String(rawText || "").trim();
+        if (!raw) {
+            setVoiceSimulatorStatus("先输入一句测试文本再发送。", "bad");
+            voiceSimulatorInput.focus();
+            return;
+        }
+        const payloadText = normalizeWakeText(raw);
+        voiceSimulatorSubmit.disabled = true;
+        setVoiceSimulatorStatus("正在注入测试语句：" + payloadText, "warn");
+        voiceFeedNote.textContent = "已向运行时注入一条文本模拟麦克风输入，等待 SSE 返回真实对话结果。";
+        try {
+            const response = await fetch("/proxy/runtime/wake-text", {
+                method: "POST",
+                cache: "no-store",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text: payloadText })
+            });
+            const contentType = response.headers.get("content-type") || "";
+            const data = contentType.includes("application/json") ? await response.json() : null;
+            if (!response.ok || !data || !data.accepted) {
+                throw new Error((data && (data.detail || data.message)) || "wake text failed");
+            }
+            setVoiceSimulatorStatus("发送成功：已把\"" + payloadText + "\"交给实时语音链路，右侧对话区会继续追加真实返回。", "ok");
+            voiceSimulatorInput.value = "";
+            voiceSimulatorInput.focus();
+        } catch (error) {
+            setVoiceSimulatorStatus("发送失败：" + (error && error.message ? error.message : "请检查 Python 运行时是否在线。"), "bad");
+        } finally {
+            voiceSimulatorSubmit.disabled = false;
+        }
+    }
+
+    function setBrowserMicStatus(message, tone) {
+        if (!browserMicStatus) return;
+        browserMicStatus.textContent = message;
+        browserMicStatus.dataset.tone = tone || "warn";
+    }
+
+    function setBadgeById(id, tone, text) {
+        const el = document.getElementById(id);
+        el.className = "badge " + tone;
+        el.textContent = text;
+    }
+
+    function resolveCameraSource() {
+        const params = new URLSearchParams(window.location.search);
+        const fromQuery = params.get("camera");
+        if (fromQuery && fromQuery.trim()) {
+            return fromQuery.trim();
+        }
+        try {
+            const stored = window.localStorage.getItem("camera_source");
+            if (stored && stored.trim()) {
+                return stored.trim();
+            }
+        } catch (error) {}
+        return "0";
+    }
+
+    function buildCameraStreamUrl() {
+        const url = new URL("/proxy/camera-stream", window.location.origin);
+        url.searchParams.set("camera", resolveCameraSource());
+        url.searchParams.set("model_id", "fall_v1");
+        url.searchParams.set("max_fps", "8");
+        url.searchParams.set("jpeg_quality", "80");
+        url.searchParams.set("_ts", String(Date.now()));
+        return url.toString();
+    }
+
+    function tryMjpegStream() {
+        cameraStream.src = buildCameraStreamUrl();
+        updateCameraState("ok", "实时运行", "后端 MJPEG 骨架叠加视频流已连接。", true);
+    }
+
+    async function refreshCameraRuntime() {
+        try {
+            const { response, data } = await probeJson("/proxy/fall-runtime?model_id=fall_v1");
+            if (!response.ok || !data || typeof data !== "object") {
+                throw new Error("unexpected runtime payload");
+            }
+            cameraRuntimeText.textContent = data.display_mode || "ONNXRuntime / 运行中";
+            cameraRuntimeBadge.className = "badge " + (data.badge_tone || "warn");
+            cameraRuntimeBadge.textContent = data.badge || "运行中";
+            cameraCopy.textContent =
+                "这一路画面来自 Python 服务的实时 MJPEG 流，当前检测后端为 " +
+                (data.backend || "onnxruntime") +
+                "，运行时为 " +
+                (data.runtime || "unknown") +
+                "。页面展示的是模型已经画好骨架、状态和分数之后的视频，不是原始摄像头输入；蓝色代表正常监测，红色代表摔倒告警，黄色代表吃药动作识别。";
+        } catch (error) {
+            cameraRuntimeText.textContent = "ONNXRuntime / 运行时读取失败";
+            cameraRuntimeBadge.className = "badge warn";
+            cameraRuntimeBadge.textContent = "未知";
+            cameraCopy.textContent =
+                "这一路画面来自 Python 服务的实时 MJPEG 流，但当前未能读取到视频检测器的运行时信息。页面展示的仍然是模型处理后的摄像头画面。";
+        }
+    }
+
+    function updateCameraState(tone, badgeText, noteText, isLive) {
+        cameraBadge.className = "badge " + tone;
+        cameraBadge.textContent = badgeText;
+        cameraNote.textContent = noteText;
+        cameraStage.classList.toggle("live", Boolean(isLive));
+    }
+
+
+    cameraStream.addEventListener("load", () => {
+        updateCameraState("ok", "实时运行", "骨架叠加视频流已接通，当前展示 YOLO 实时骨架检测结果。", true);
+    });
+
+    cameraStream.addEventListener("error", () => {
+        updateCameraState("alert", "连接失败", "后端 MJPEG 流不可用。请确认 Python 服务已启动，并点击\"重新连接\"。", false);
+    });
+
+    document.getElementById("camera-connect").addEventListener("click", tryMjpegStream);
+    document.getElementById("camera-reload").addEventListener("click", tryMjpegStream);
+    document.getElementById("camera-stop").addEventListener("click", () => {
+        cameraStream.removeAttribute("src");
+        updateCameraState("warn", "已停止", "MJPEG 流已停止。点击\"连接 MJPEG 流\"可重新连接。", false);
+    });
+    document.getElementById("fall-alert-test").addEventListener("click", triggerFallAlertTest);
+
+    async function refreshVoiceStatus() {
+        try {
+            const runtime = await probeJson("/proxy/runtime-status");
+            const { response, data } = await probeJson("/proxy/voice-status");
+            if (!response.ok || !data || typeof data !== "object" || !runtime.data || typeof runtime.data !== "object") {
+                throw new Error("voice status unavailable");
+            }
+            const components = data.components || {};
+            const runtimeData = runtime.data || {};
+            const boot = runtimeData.boot || {};
+            const mic = ((runtimeData.devices || {}).microphone) || {};
+            const voiceRuntime = runtimeData.voice || {};
+            const componentLabels = {
+                asr: "ASR",
+                tts: "TTS",
+                embedding: "BGE",
+                llm: "LLM"
+            };
+            const availableParts = [];
+            let readyCount = 0;
+            Object.keys(componentLabels).forEach((key) => {
+                const component = components[key] || {};
+                const available = Boolean(component.available);
+                if (available) readyCount += 1;
+                if (available) availableParts.push(componentLabels[key]);
+            });
+
+            setBadgeById(
+                "voice-stack-badge",
+                readyCount === Object.keys(componentLabels).length ? "ok" : "warn",
+                readyCount === Object.keys(componentLabels).length ? "完整可用" : "部分可用"
+            );
+            document.getElementById("voice-stack-note").textContent =
+                readyCount === Object.keys(componentLabels).length
+                    ? "ASR / TTS / BGE / LLM 都已就绪，适合直接验证\"说话 -> 工具调用 -> 页面同步\"整条链路。"
+                    : "当前语音栈部分可用，已发现组件：" + (availableParts.length ? availableParts.join(" / ") : "暂无");
+            if (voiceStackDetail) {
+                voiceStackDetail.textContent = [
+                    formatVoiceComponentSummary("ASR", components.asr || {}),
+                    formatVoiceComponentSummary("TTS", components.tts || {}),
+                    formatVoiceComponentSummary("BGE", components.embedding || {}),
+                    formatVoiceComponentSummary("LLM", components.llm || {})
+                ].join(" | ");
+            }
+
+            const runtimeOk = Boolean(runtimeData.running);
+            const micOk = Boolean(mic.available);
+            const runtimeTone = runtimeOk && micOk && boot.audio_mode === "microphone" ? "ok" : (runtimeOk ? "warn" : "alert");
+            const audioModeLabel = !runtimeOk
+                ? "未启动"
+                : (boot.audio_mode === "microphone" ? "监听中" : (micOk ? "文本注入" : "麦克风异常"));
+            setBadgeById("voice-runtime-badge", runtimeTone, audioModeLabel);
+            document.getElementById("voice-runtime-note").textContent =
+                runtimeOk
+                    ? "后端运行时输入模式：" + (boot.audio_mode === "microphone" ? "系统硬件麦克风 (PyAudio)" : (micOk ? "文本注入" : "麦克风降级/不可用")) + " · 设备：" + (mic.detail || "unknown")
+                    : "运行时未启动，系统麦克风监听需要 Python 服务在线。";
+            renderVoiceState((voiceRuntime.state || {}).state || "idle", (voiceRuntime.state || {}).note || "等待唤醒词\"小智\"");
+            if (voiceLastAsr) {
+                voiceLastAsr.textContent = (voiceRuntime.diagnostics || {}).asr_final_text || "--";
+            }
+            renderVoiceIntent((voiceRuntime.diagnostics || {}).intent, (voiceRuntime.diagnostics || {}).slots);
+            if (voiceLastRoute) {
+                voiceLastRoute.textContent = ((voiceRuntime.turn_summary || {}).route) || ((voiceRuntime.diagnostics || {}).route) || "--";
+            }
+            renderVoiceSummary(voiceRuntime.turn_summary || {});
+            renderAgentTrace(
+                ((voiceRuntime.turn_summary || {}).agent_trace) || ((voiceRuntime.diagnostics || {}).agent_trace) || {},
+                (voiceRuntime.turn_summary || {})
+            );
+            fallAlertMode.textContent = "后端 MJPEG 流";
+            if (boot.video_mode === "camera") {
+                updateFallAlert("camera");
+                fallAlertLocation.textContent = "后端 MJPEG 流 / OpenCV";
+                fallAlertNote.textContent = "当前页面使用后端 MJPEG 流实时检测。视频由 Python 服务通过 OpenCV 采集并执行跌倒检测。";
+            } else {
+                updateFallAlert("idle");
+                fallAlertLocation.textContent = "后端 MJPEG 流 / 待启动";
+                fallAlertNote.textContent = "后端 MJPEG 流可配合 Python 服务实时检测，也可通过按钮手动注入一次摔倒告警验证联动。";
+            }
+        } catch (error) {
+            setBadgeById("voice-stack-badge", "alert", "读取失败");
+            setBadgeById("voice-runtime-badge", "alert", "失败");
+            document.getElementById("voice-runtime-note").textContent = "未能从 Python 服务读取运行时状态。";
+            document.getElementById("voice-stack-note").textContent =
+                "语音栈状态接口暂时不可达，请确认 8000 端口的 Python 服务已启动，且前端代理能够访问新增的语音状态接口。";
+            if (voiceStackDetail) {
+                voiceStackDetail.textContent = "未能读取组件 provider / GPU 状态。";
+            }
+            updateFallAlert("idle");
+            fallAlertMode.textContent = "运行时读取失败";
+            fallAlertLocation.textContent = "--";
+            fallAlertNote.textContent = "当前未能从 Python 服务读取跌倒监测状态。";
+        }
+    }
+
+    function appendVoiceBubble(role, text) {
+        if (!text) return;
+        const bubble = document.createElement("div");
+        bubble.className = "bubble " + role;
+        const labelMap = {
+            user: "用户说话",
+            agent: "系统回复",
+            system: "运行时",
+            tool: "工具回执"
+        };
+        bubble.innerHTML = "<small>" + (labelMap[role] || "事件") + "</small>" + text;
+        voiceConversationFeed.appendChild(bubble);
+        voiceConversationFeed.scrollTop = voiceConversationFeed.scrollHeight;
+    }
+
+    function formatDisplayDateTime(value) {
+        const text = String(value || "").trim();
+        if (!text) return "未设置";
+        const candidate = text.includes("T") ? text : text.replace(" ", "T");
+        const date = new Date(candidate);
+        if (Number.isNaN(date.getTime())) {
+            return text;
+        }
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        const hours = String(date.getHours()).padStart(2, "0");
+        const minutes = String(date.getMinutes()).padStart(2, "0");
+        return month + "-" + day + " " + hours + ":" + minutes;
+    }
+
+    function formatReminderFrequency(value) {
+        const raw = String(value || "").trim().toLowerCase();
+        if (["daily", "everyday", "day", "每日", "每天"].includes(raw)) return "每日";
+        if (["weekly", "week", "每周", "每星期"].includes(raw)) return "每周";
+        return "单次";
+    }
+
+    function removeReminderPlaceholder() {
+        const placeholder = document.getElementById("reminder-queue-placeholder");
+        if (placeholder && placeholder.parentNode) {
+            placeholder.parentNode.removeChild(placeholder);
+        }
+    }
+
+    function renderReminderPlaceholderIfNeeded() {
+        if (!reminderQueue) return;
+        const rows = Array.from(reminderQueue.querySelectorAll(".row")).filter((row) => !row.classList.contains("reminder-placeholder"));
+        if (rows.length > 0) return;
+        if (document.getElementById("reminder-queue-placeholder")) return;
+        const row = document.createElement("div");
+        row.className = "row reminder-placeholder";
+        row.id = "reminder-queue-placeholder";
+        row.innerHTML = "<div><strong>暂无待办提醒</strong><span>通过语音说“提醒我晚上八点吃降压药”，新任务会出现在这里。</span></div><span class=\"badge warn\">等待中</span><span class=\"subtle\">系统会自动轮询本地提醒队列。</span>";
+        reminderQueue.appendChild(row);
+    }
+
+    function removeReminderQueueItem(reminderId) {
+        if (!reminderQueue || !reminderId) return;
+        const row = reminderQueue.querySelector('[data-reminder-id="' + String(reminderId) + '"]');
+        if (!row) return;
+        row.remove();
+        renderReminderPlaceholderIfNeeded();
+    }
+
+    function buildReminderNote(model, status, noteText) {
+        if (noteText) return noteText;
+        const frequencyLabel = formatReminderFrequency(model.frequency);
+        if (status === "watching") {
+            return "服药提醒已触发，后台正在持续关注摄像头中的吃药动作。";
+        }
+        if (status === "detected") {
+            return "后台已经检测到疑似服药动作，并给出了确认反馈。";
+        }
+        if (status === "missed") {
+            return "提醒触发后，后台暂未检测到明显的吃药动作。";
+        }
+        if (status === "triggered") {
+            return "本轮提醒已经推送到对话，并触发了语音播报。";
+        }
+        return "时间：" + formatDisplayDateTime(model.reminderTime) + " · 频率：" + frequencyLabel;
+    }
+
+    function normalizeReminderStatus(prevStatus, requestedStatus) {
+        const rank = {
+            scheduled: 1,
+            triggered: 2,
+            watching: 3,
+            detected: 4,
+            missed: 4
+        };
+        const prevRank = rank[prevStatus] || 0;
+        const nextRank = rank[requestedStatus] || 0;
+        if (prevStatus === "detected" || prevStatus === "missed") return prevStatus;
+        if (requestedStatus === "scheduled" && prevRank >= 2) return prevStatus;
+        return nextRank >= prevRank ? requestedStatus : prevStatus;
+    }
+
+    function badgeForReminderStatus(status) {
+        if (status === "watching") return { tone: "warn", text: "监测中" };
+        if (status === "detected") return { tone: "ok", text: "已检测" };
+        if (status === "missed") return { tone: "alert", text: "未检测到" };
+        if (status === "triggered") return { tone: "warn", text: "已到点" };
+        return { tone: "ok", text: "已计划" };
+    }
+
+    function upsertReminderQueueItem(reminder, options) {
+        if (!reminderQueue || !reminder) return;
+        const opts = options || {};
+        const model = {
+            reminderId: reminder.reminderId || reminder.reminder_id || reminder.id || "",
+            task: reminder.task || reminder.medicationName || reminder.medication_name || opts.title || "提醒任务",
+            reminderTime: opts.dueAt || reminder.reminderTime || reminder.reminder_time || "",
+            frequency: reminder.frequency || opts.frequency || "once"
+        };
+        const reminderId = String(model.reminderId || "");
+        let row = reminderId ? reminderQueue.querySelector('[data-reminder-id="' + reminderId + '"]') : null;
+        if (!row) {
+            row = document.createElement("div");
+            row.className = "row";
+            if (reminderId) row.dataset.reminderId = reminderId;
+            reminderQueue.prepend(row);
+        }
+        removeReminderPlaceholder();
+
+        const requestedStatus = opts.status || "scheduled";
+        const status = normalizeReminderStatus(row.dataset.status || "", requestedStatus);
+        row.dataset.status = status;
+        const badgeMeta = badgeForReminderStatus(status);
+        const title = document.createElement("strong");
+        title.textContent = model.task;
+        const detail = document.createElement("span");
+        detail.textContent = buildReminderNote(model, status, opts.note);
+        const meta = document.createElement("div");
+        meta.className = "reminder-meta";
+        meta.appendChild(title);
+        meta.appendChild(detail);
+
+        const badge = document.createElement("span");
+        badge.className = "badge " + badgeMeta.tone;
+        badge.textContent = badgeMeta.text;
+
+        const side = document.createElement("span");
+        side.className = "subtle reminder-note";
+        side.textContent = status === "triggered"
+            ? "已推送到对话"
+            : status === "watching"
+                ? "YOLO 吃药检测关注中"
+                : status === "detected"
+                    ? "检测已确认"
+                    : status === "missed"
+                        ? "需人工确认"
+                        : ("频率：" + formatReminderFrequency(model.frequency));
+
+        const removeButton = document.createElement("button");
+        removeButton.className = "reminder-remove";
+        removeButton.type = "button";
+        removeButton.dataset.reminderId = reminderId;
+        removeButton.textContent = status === "detected" || status === "missed" ? "移除" : "取消";
+        if (!reminderId) {
+            removeButton.disabled = true;
+        }
+
+        row.innerHTML = "";
+        row.appendChild(meta);
+        row.appendChild(badge);
+        row.appendChild(side);
+        row.appendChild(removeButton);
+    }
+
+    function buildReminderToolMessage(result, args) {
+        const payload = result || {};
+        const task = payload.task || args.task || "提醒";
+        const reminderTime = payload.reminderTime || args.reminderTime || ((args.minutes || "") ? (String(args.minutes) + " 分钟后") : "");
+        return "已创建提醒：" + task + (reminderTime ? "，时间 " + reminderTime : "") + "。";
+    }
+
+    function buildPhoneCallMessage(result, args) {
+        const payload = result || {};
+        const name = payload.contactName || args.contactName || args.relationship || "联系人";
+        const phone = payload.contactPhone || args.contactPhone || "";
+        return phone ? ("正在为 " + name + " 拨打电话，号码 " + phone + "。") : ("正在为 " + name + " 拨打电话。");
+    }
+
+    function hidePhoneCallPopup() {
+        if (!callPopup) return;
+        callPopup.classList.remove("show");
+        callPopup.setAttribute("aria-hidden", "true");
+        if (callPopupTimer) {
+            window.clearTimeout(callPopupTimer);
+            callPopupTimer = null;
+        }
+    }
+
+    function showPhoneCallPopup(result, args) {
+        if (!callPopup || !callPopupTarget || !callPopupDetail) return;
+        const payload = result || {};
+        const targetName = payload.contactName || args.contactName || args.relationship || "联系人";
+        const relationship = payload.relationship || args.relationship || "";
+        const phone = payload.contactPhone || args.contactPhone || "";
+        callPopupTarget.textContent = "正在给 " + targetName + " 打电话";
+        callPopupDetail.textContent = [
+            relationship ? ("关系：" + relationship) : "",
+            phone ? ("号码：" + phone) : "",
+            payload.simulated ? "当前为前端模拟拨号展示。" : ""
+        ].filter(Boolean).join(" · ") || "电话工具已经返回联系人信息。";
+        callPopup.classList.add("show");
+        callPopup.setAttribute("aria-hidden", "false");
+        if (callPopupTimer) window.clearTimeout(callPopupTimer);
+        callPopupTimer = window.setTimeout(hidePhoneCallPopup, 8000);
+    }
+
+    function hideFallAlertPopup() {
+        if (!fallPopup) return;
+        fallPopup.classList.remove("show");
+        fallPopup.setAttribute("aria-hidden", "true");
+        if (fallPopupTimer) {
+            window.clearTimeout(fallPopupTimer);
+            fallPopupTimer = null;
+        }
+    }
+
+    function buildFallAlertDetail(payload) {
+        const detail = [];
+        if (payload.location) {
+            detail.push("位置：" + payload.location);
+        }
+        if (payload.source) {
+            detail.push("来源：" + payload.source);
+        }
+        if (typeof payload.confidence === "number") {
+            detail.push("置信度：" + (payload.confidence * 100).toFixed(1) + "%");
+        }
+        if (payload.countdown_seconds) {
+            detail.push("等待确认：" + payload.countdown_seconds + " 秒");
+        }
+        if (Array.isArray(payload.actions) && payload.actions.length) {
+            detail.push("联动：" + payload.actions.join("、"));
+        }
+        return detail.join(" · ") || "系统已经收到高优先级风险事件，请尽快关注老人情况。";
+    }
+
+    function showFallAlertPopup(payload) {
+        if (!fallPopup || !fallPopupTarget || !fallPopupDetail) return;
+        const alertPayload = payload || {};
+        fallPopupTarget.textContent = alertPayload.message || "检测到老人疑似摔倒";
+        fallPopupDetail.textContent = buildFallAlertDetail(alertPayload);
+        fallPopup.classList.add("show");
+        fallPopup.setAttribute("aria-hidden", "false");
+        if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+            navigator.vibrate([220, 120, 220, 120, 320]);
+        }
+        if (fallPopupTimer) window.clearTimeout(fallPopupTimer);
+        fallPopupTimer = window.setTimeout(hideFallAlertPopup, 15000);
+    }
+
+    function handleMedicationFollowupEvent(data) {
+        const reminder = data.reminder || {};
+        upsertReminderQueueItem(
+            {
+                reminderId: data.reminder_id,
+                task: data.title || reminder.task || reminder.medicationName || reminder.medication_name || "服药提醒",
+                reminderTime: data.due_at || reminder.reminderTime || reminder.reminder_time || "",
+                frequency: reminder.frequency || "once"
+            },
+            {
+                status: data.status || "watching",
+                dueAt: data.due_at,
+                note: data.message || ""
+            }
+        );
+
+        if (data.status === "watching") {
+            setBadgeById("voice-feed-badge", "warn", "监测中");
+            voiceFeedNote.textContent = "服药提醒已触发，后台正在关注 YOLO 吃药检测。";
+            return;
+        }
+
+        if (data.message) {
+            appendVoiceBubble(data.status === "detected" ? "agent" : "system", data.message);
+        }
+        if (data.audio_b64) {
+            queueVoiceAudio(data.audio_b64);
+        }
+        if (data.status === "detected") {
+            setBadgeById("voice-feed-badge", "ok", "已检测服药");
+            voiceFeedNote.textContent = "后台已经检测到疑似服药动作，并反馈到前端。";
+            return;
+        }
+        if (data.status === "missed") {
+            setBadgeById("voice-feed-badge", "warn", "待人工确认");
+            voiceFeedNote.textContent = "提醒窗口内暂未检测到明显服药动作。";
+        }
+    }
+
+    function handleReminderRemovedEvent(data) {
+        const reminderId = data.reminder_id || "";
+        if (!reminderId) return;
+        const row = reminderQueue ? reminderQueue.querySelector('[data-reminder-id="' + String(reminderId) + '"]') : null;
+        if (row && data.reason === "completed") {
+            const note = row.querySelector(".reminder-note");
+            const badge = row.querySelector(".badge");
+            if (note && data.message) note.textContent = data.message;
+            if (badge) {
+                badge.className = "badge ok";
+                badge.textContent = "已结束";
+            }
+            window.setTimeout(() => removeReminderQueueItem(reminderId), 6000);
+        } else {
+            removeReminderQueueItem(reminderId);
+        }
+        if (data.reason === "cancelled") {
+            setBadgeById("voice-feed-badge", "ok", "提醒已取消");
+            voiceFeedNote.textContent = data.message || "这条提醒已经从本地队列移除。";
+        }
+    }
+
+    async function requestDeleteReminder(reminderId, button) {
+        if (!reminderId) return;
+        if (button) button.disabled = true;
+        try {
+            const response = await fetch("/proxy/runtime/reminders/" + encodeURIComponent(String(reminderId)), {
+                method: "DELETE",
+                cache: "no-store"
+            });
+            if (!response.ok) {
+                throw new Error("delete reminder failed");
+            }
+            setBadgeById("voice-feed-badge", "ok", "提醒处理中");
+            voiceFeedNote.textContent = "提醒取消请求已发送，页面会等待运行时回执同步队列。";
+        } catch (error) {
+            if (button) button.disabled = false;
+            setBadgeById("voice-feed-badge", "alert", "取消失败");
+            voiceFeedNote.textContent = "提醒取消失败，请稍后再试。";
+        }
+    }
+
+    function updateReminderClock() {
+        const now = new Date();
+        if (reminderClockTime) {
+            reminderClockTime.textContent = now.toLocaleTimeString("zh-CN", { hour12: false });
+        }
+        if (reminderClockDate) {
+            const weekday = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][now.getDay()];
+            reminderClockDate.textContent = now.getFullYear() + "-" +
+                String(now.getMonth() + 1).padStart(2, "0") + "-" +
+                String(now.getDate()).padStart(2, "0") + " " + weekday;
+        }
+    }
+
+    async function refreshReminderQueue() {
+        try {
+            const { response, data } = await probeJson("/proxy/runtime/reminders");
+            if (!response.ok || !data || !Array.isArray(data.items)) {
+                return;
+            }
+            const activeIds = new Set();
+            data.items.forEach((item) => {
+                const reminderId = String(item.id || item.reminderId || item.reminder_id || "");
+                if (reminderId) activeIds.add(reminderId);
+                upsertReminderQueueItem(item, { status: "scheduled" });
+            });
+            Array.from(reminderQueue.querySelectorAll(".row[data-reminder-id]")).forEach((row) => {
+                const reminderId = String(row.dataset.reminderId || "");
+                if (!reminderId || activeIds.has(reminderId)) return;
+                if (["detected", "missed"].includes(row.dataset.status || "")) return;
+                removeReminderQueueItem(reminderId);
+            });
+            renderReminderPlaceholderIfNeeded();
+        } catch (error) {}
+    }
+
+    function stringifySlots(slots) {
+        if (!slots || typeof slots !== "object" || !Object.keys(slots).length) return "无槽位";
+        return Object.entries(slots).map(([key, value]) => key + "=" + value).join(" / ");
+    }
+
+    function renderVoiceState(state, note) {
+        if (voiceStateText) {
+            voiceStateText.textContent = state ? String(state) + (note ? " · " + note : "") : (note || "--");
+        }
+    }
+
+    function renderVoiceIntent(intent, slots) {
+        if (!voiceLastIntent) return;
+        if (!intent) {
+            voiceLastIntent.textContent = "--";
+            return;
+        }
+        voiceLastIntent.textContent = intent + " · " + stringifySlots(slots);
+    }
+
+    function renderAgentTrace(trace, fallback) {
+        if (!voiceAgentTrace) return;
+        const agentTrace = trace || {};
+        const mode = agentTrace.agent_mode || ((agentTrace.plan || {}).mode) || "--";
+        const tool = agentTrace.agent_tool_name || ((agentTrace.plan || {}).tool_name) || "";
+        const parts = [
+            "Cloud " + (((agentTrace.used_cloud) ? "是" : "否")),
+            "RAG " + (((agentTrace.used_rag) ? "是" : "否")),
+            "Tool " + (((agentTrace.used_tool) ? "是" : "否")),
+            "Mask " + String(agentTrace.mask_count ?? fallback?.mask_count ?? 0),
+            "Mode " + mode
+        ];
+        if (tool) {
+            parts.push("ToolName " + tool);
+        }
+        voiceAgentTrace.textContent = parts.join(" / ");
+    }
+
+    function renderVoiceSummary(summary) {
+        const data = summary || {};
+        if (voiceLatencyAsr) {
+            voiceLatencyAsr.textContent =
+                "ASR " + String(data.asr_latency_ms ?? "--") + "ms / Intent " + String(data.intent_latency_ms ?? "--") + "ms";
+        }
+        if (voiceLatencyTotal) {
+            voiceLatencyTotal.textContent =
+                "LLM " + String(data.llm_latency_ms ?? "--") +
+                "ms / Tool " + String(data.tool_latency_ms ?? "--") +
+                "ms / TTS " + String(data.tts_latency_ms ?? "--") +
+                "ms / Total " + String(data.end_to_end_latency_ms ?? "--") + "ms";
+        }
+        if (voiceLastRoute && data.route) {
+            voiceLastRoute.textContent = data.route;
+        }
+        renderAgentTrace(data.agent_trace || {}, data);
+    }
+
+    function queueVoiceAudio(audioB64) {
+        if (!audioB64) return;
+        audioPlaybackQueue.push(audioB64);
+        if (audioPlaybackUnlocked && !audioPlaybackBusy) playNextVoiceAudio();
+    }
+
+    function playNextVoiceAudio() {
+        if (!audioPlaybackQueue.length) {
+            audioPlaybackBusy = false;
+            return;
+        }
+        if (!audioPlaybackUnlocked) {
+            audioPlaybackBusy = false;
+            voiceFeedNote.textContent = "浏览器等待一次页面交互后才会播报声音。点击页面任意位置即可恢复语音播报。";
+            return;
+        }
+        audioPlaybackBusy = true;
+        const nextAudio = audioPlaybackQueue[0];
+        voiceAudioPlayer.src = "data:audio/wav;base64," + nextAudio;
+        voiceAudioPlayer.onended = () => {
+            audioPlaybackQueue.shift();
+            playNextVoiceAudio();
+        };
+        voiceAudioPlayer.onerror = () => {
+            audioPlaybackQueue.shift();
+            playNextVoiceAudio();
+        };
+        voiceAudioPlayer.play().then(() => {
+            voiceFeedNote.textContent = "系统回复正在整句播报。";
+        }).catch(() => {
+            audioPlaybackBusy = false;
+            voiceFeedNote.textContent = "浏览器阻止了自动播报。点击页面任意位置后会继续播放当前语音。";
+        });
+    }
+
+    function appendHomeCommandLog(title, detail, tone) {
+        if (!homeCommandLog) return;
+        const item = document.createElement("div");
+        item.className = "log-item";
+        item.innerHTML = "<strong>" + title + "</strong><span>" + detail + "</span>";
+        homeCommandLog.prepend(item);
+        while (homeCommandLog.children.length > 6) {
+            homeCommandLog.removeChild(homeCommandLog.lastChild);
+        }
+        homeLastCommandText.textContent = detail;
+        homeLastCommandBadge.className = "badge " + (tone || "ok");
+        homeLastCommandBadge.textContent = tone === "alert" ? "失败" : "已执行";
+        homeSyncBadge.className = "badge " + (tone || "ok");
+        homeSyncBadge.textContent = tone === "alert" ? "同步失败" : "已同步";
+    }
+
+    function findControlCard(device, location) {
+        const cards = Array.from(document.querySelectorAll("#home-control-grid .control-card"));
+        return cards.find((card) => {
+            if (card.dataset.device !== device) return false;
+            if (!location) return true;
+            return (card.dataset.location || "") === location;
+        }) || null;
+    }
+
+    function setControlCardPending(device, location, pending) {
+        const card = findControlCard(device, location) || findControlCard(device);
+        if (card) card.classList.toggle("pending", Boolean(pending));
+    }
+
+    function updateControlCardState(device, location, isOn, statusText) {
+        const card = findControlCard(device, location) || findControlCard(device);
+        if (!card) return;
+        card.classList.remove("pending");
+        card.classList.toggle("active", Boolean(isOn));
+        card.querySelectorAll(".mini-button").forEach((button) => {
+            if (device === "ac" && button.dataset.temperature) {
+                button.classList.toggle("active", Boolean(isOn) && statusText === button.dataset.temperature + "°C");
+                return;
+            }
+            if (device === "music" && button.dataset.genre) {
+                button.classList.toggle("active", Boolean(isOn) && statusText === button.dataset.genre);
+                return;
+            }
+            if ((button.dataset.action || "") === "关闭") {
+                button.classList.toggle("active", !isOn);
+                return;
+            }
+            button.classList.toggle("active", Boolean(isOn) && !button.dataset.genre);
+        });
+        const meta = card.querySelector(".control-meta span");
+        if (meta && statusText) {
+            meta.textContent = "当前状态：" + statusText;
+        }
+    }
+
+    function describeToolEvent(tool, args) {
+        if (tool === "turn_on_light") {
+            return (args.location || "客厅") + "灯" + (args.action || "打开");
+        }
+        if (tool === "open_curtain") {
+            return (args.location || "客厅") + "窗帘" + (args.action || "打开");
+        }
+        if (tool === "adjust_ac") {
+            return args.action === "关闭"
+                ? "客厅空调关闭"
+                : "客厅空调设为 " + String(args.temperature || 26) + "°C";
+        }
+        if (tool === "control_tv") {
+            return "客厅电视" + (args.action || "打开");
+        }
+        if (tool === "play_music") {
+            return args.action === "关闭"
+                ? "陪伴音乐停止"
+                : "陪伴音乐播放 " + String(args.genre || args.song || "默认内容");
+        }
+        if (tool === "set_reminder") {
+            return "创建提醒：" + String(args.task || "提醒");
+        }
+        if (tool === "phone_call") {
+            return "联系 " + String(args.contactName || args.relationship || "联系人");
+        }
+        return tool + " " + JSON.stringify(args || {});
+    }
+
+    function normalizeConversationResponse(responseText, toolUsed) {
+        const text = String(responseText || "").trim();
+        if (!text) return "";
+        if ((text.startsWith("{") && text.endsWith("}")) || text.startsWith("<tool:")) {
+            if (toolUsed === "turn_on_light") return "好的，灯光操作已经执行。";
+            if (toolUsed === "open_curtain") return "好的，窗帘操作已经执行。";
+            if (toolUsed === "adjust_ac") return "好的，空调操作已经执行。";
+            if (toolUsed === "control_tv") return "好的，电视操作已经执行。";
+            if (toolUsed === "play_music") return "好的，音乐操作已经执行。";
+            return "";
+        }
+        return text;
+    }
+
+    function syncDeviceStateFromTool(tool, args, sourceLabel) {
+        const source = sourceLabel || "语音链路";
+        const description = describeToolEvent(tool, args);
+        if (tool === "turn_on_light") {
+            updateControlCardState("light", args.location || "客厅", args.action !== "关闭", args.action === "关闭" ? "关闭" : "开启");
+        } else if (tool === "open_curtain") {
+            updateControlCardState("curtain", args.location || "客厅", args.action !== "关闭", args.action === "关闭" ? "关闭" : "开启");
+        } else if (tool === "adjust_ac") {
+            updateControlCardState("ac", "客厅", args.action !== "关闭", args.action === "关闭" ? "关闭" : (String(args.temperature || 26) + "°C"));
+        } else if (tool === "control_tv") {
+            updateControlCardState("tv", "客厅", args.action !== "关闭", args.action === "关闭" ? "关闭" : "开启");
+        } else if (tool === "play_music") {
+            updateControlCardState("music", "客厅", args.action !== "关闭", args.action === "关闭" ? "关闭" : String(args.genre || args.song || "播放中"));
+        } else {
+            return;
+        }
+
+        const detail = source + "已执行：" + description;
+        appendVoiceBubble("tool", detail);
+        appendHomeCommandLog("工具执行成功", detail, "ok");
+        homeSyncNote.textContent = "按钮状态已根据实时工具回执同步，不再只依赖模型回复文案。";
+    }
+
+    async function sendHomeControl(payload) {
+        const response = await fetch("/proxy/smart-home/control", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+        const contentType = response.headers.get("content-type") || "";
+        const data = contentType.includes("application/json") ? await response.json() : await response.text();
+        if (!response.ok) {
+            throw new Error(typeof data === "string" ? data : JSON.stringify(data));
+        }
+        if (data && typeof data === "object" && data.status === "failed") {
+            const errorMessage = data.error && data.error.message ? data.error.message : "设备控制失败";
+            throw new Error(errorMessage);
+        }
+        return data;
+    }
+
+    async function handleHomeControlClick(event) {
+        const button = event.target.closest(".mini-button");
+        if (!button) return;
+        const card = event.currentTarget;
+        const device = card.dataset.device;
+        const location = card.dataset.location || "客厅";
+        const payload = {
+            device,
+            location,
+            action: button.dataset.action || "打开"
+        };
+
+        if (device === "ac" && button.dataset.temperature) {
+            payload.action = "打开";
+            payload.temperature = Number(button.dataset.temperature);
+            payload.mode = "cool";
+        }
+        if (device === "music" && button.dataset.genre) {
+            payload.genre = button.dataset.genre;
+        }
+
+        setControlCardPending(device, location, true);
+        homeSyncBadge.className = "badge warn";
+        homeSyncBadge.textContent = "执行中";
+        homeSyncNote.textContent = "正在请求 Java 工具网关执行设备动作。";
+
+        try {
+            await sendHomeControl(payload);
+            const statusText = device === "ac" && payload.temperature
+                ? String(payload.temperature) + "°C"
+                : device === "music" && payload.genre
+                    ? payload.genre
+                    : payload.action === "关闭"
+                        ? "关闭"
+                        : "开启";
+            updateControlCardState(device, location, payload.action !== "关闭", statusText);
+            appendHomeCommandLog("手动控制成功", "控制台已执行：" + describeToolEvent(
+                device === "light" ? "turn_on_light" :
+                device === "curtain" ? "open_curtain" :
+                device === "ac" ? "adjust_ac" :
+                device === "tv" ? "control_tv" : "play_music",
+                payload
+            ), "ok");
+            homeSyncNote.textContent = "手动按钮已通过 Java 工具网关执行成功；如果语音也触发同类动作，状态会继续被 SSE 实时覆盖。";
+        } catch (error) {
+            setControlCardPending(device, location, false);
+            homeSyncBadge.className = "badge alert";
+            homeSyncBadge.textContent = "执行失败";
+            homeSyncNote.textContent = "设备控制失败：" + error.message;
+            appendHomeCommandLog("手动控制失败", device + " · " + location + " · " + error.message, "alert");
+        }
+    }
+
+    function updateFallAlert(state, payload) {
+        const info = payload || {};
+        fallAlertConsole.dataset.state = state;
+
+        if (state === "active") {
+            fallAlertBadge.className = "badge alert";
+            fallAlertBadge.textContent = "紧急告警";
+            fallAlertTitle.textContent = info.message || "检测到老人疑似摔倒";
+            fallAlertDetail.textContent = Array.isArray(info.actions) && info.actions.length
+                ? "系统已进入应急链路：" + info.actions.join("、")
+                : "系统已进入应急链路，正在等待确认或继续联动。";
+            fallAlertLocation.textContent = (info.location || "living_room") + " / " + (info.source || "自动检测");
+            fallAlertConfidence.textContent = typeof info.confidence === "number"
+                ? (info.confidence * 100).toFixed(1) + "%"
+                : "--";
+            fallAlertNote.textContent = info.countdown_seconds
+                ? "前端已收到高优先级风险事件，当前等待 " + info.countdown_seconds + " 秒确认；若无人响应，应继续联系家属或触发告警。"
+                : "前端已收到高优先级风险事件，后续可继续联动家属通知和风险事件记录。";
+            return;
+        }
+
+        fallAlertBadge.className = "badge warn";
+        fallAlertBadge.textContent = state === "camera" ? "实时监测" : "待命中";
+        fallAlertTitle.textContent = "当前未发现摔倒告警";
+        fallAlertDetail.textContent = state === "camera"
+            ? "系统正在读取真实摄像头视频并执行姿态跌倒检测，如有异常会立即切换到告警状态。"
+            : "当前处于模拟或待命模式，可通过按钮手动注入一次摔倒告警验证前后端链路。";
+        fallAlertConfidence.textContent = "--";
+    }
+
+    async function triggerFallAlertTest() {
+        try {
+            const response = await fetch("/proxy/runtime/simulate-fall", {
+                method: "POST",
+                cache: "no-store"
+            });
+            const data = await response.json();
+            if (!response.ok || !data || !data.accepted) {
+                throw new Error("simulate fall failed");
+            }
+            fallAlertNote.textContent = "已向运行时注入一条测试摔倒事件，前端会等待 SSE 推送实际告警内容。";
+        } catch (error) {
+            fallAlertNote.textContent = "测试告警注入失败，请确认 Python 运行时已经启动。";
+        }
+    }
+
+    function handleRuntimePayload(payload) {
+        const envelope = payload || {};
+        const type = envelope.type || "";
+        const data = envelope.data || {};
+        const turnId = data.turn_id || "";
+
+        if (type === "conversation") {
+            if (data.user_input) {
+                if (!turnId || !renderedConversationTurns.has(turnId)) {
+                    appendVoiceBubble("user", data.user_input);
+                    if (turnId) renderedConversationTurns.add(turnId);
+                }
+            }
+            const normalizedResponse = normalizeConversationResponse(data.response, data.tool_used);
+            if (normalizedResponse) {
+                appendVoiceBubble("agent", normalizedResponse);
+            }
+            queueVoiceAudio(data.audio_b64);
+            setBadgeById("voice-feed-badge", "ok", "对话中");
+            voiceFeedNote.textContent = data.tool_used
+                ? "最近一次对话已完成，触发工具：" + data.tool_used
+                : "最近一次对话已完成，当前继续保持监听中。";
+            return;
+        }
+
+        if (type === "speech_final" && data.text) {
+            if (voiceLastAsr) voiceLastAsr.textContent = data.text;
+            if (voiceLatencyAsr && data.asr_latency_ms !== undefined) {
+                voiceLatencyAsr.textContent = "ASR " + String(data.asr_latency_ms) + "ms / Intent --";
+            }
+            setBadgeById("voice-feed-badge", "ok", "已识别");
+            voiceFeedNote.textContent = "ASR 最终结果：" + data.text;
+            return;
+        }
+
+        if (type === "voice_state") {
+            renderVoiceState(data.state, data.note);
+            if (data.state === "idle") {
+                setBadgeById("voice-feed-badge", "warn", "待唤醒");
+            } else if (data.state === "listening") {
+                setBadgeById("voice-feed-badge", "ok", "正在听");
+            } else if (data.state === "understanding") {
+                setBadgeById("voice-feed-badge", "warn", "理解中");
+            } else if (data.state === "responding") {
+                setBadgeById("voice-feed-badge", "ok", "回复中");
+            }
+            return;
+        }
+
+        if (type === "voice_diagnostics") {
+            if (data.asr_final_text && voiceLastAsr) voiceLastAsr.textContent = data.asr_final_text;
+            if (data.intent) renderVoiceIntent(data.intent, data.slots);
+            if (data.route && voiceLastRoute) voiceLastRoute.textContent = data.route;
+            renderAgentTrace(data.agent_trace || {}, data);
+            return;
+        }
+
+        if (type === "intent_decision" && data.intent) {
+            renderVoiceIntent(data.intent, data.slots);
+            if (voiceLastRoute) voiceLastRoute.textContent = data.route || "cloud_or_local";
+            if (voiceLatencyAsr) {
+                voiceLatencyAsr.textContent =
+                    "ASR " + String(data.asr_latency_ms ?? "--") + "ms / Intent " + String(data.intent_latency_ms ?? "--") + "ms";
+            }
+            voiceFeedNote.textContent = "意图判定：" + data.intent + "，路由：" + (data.route || "cloud_or_local");
+            return;
+        }
+
+        if (type === "turn_summary") {
+            renderVoiceSummary(data);
+            return;
+        }
+
+        if (type === "care_reminder" && data.message) {
+            upsertReminderQueueItem(
+                {
+                    reminderId: data.reminder_id,
+                    task: data.title || ((data.reminder || {}).task) || ((data.reminder || {}).medicationName) || "提醒任务",
+                    reminderTime: data.due_at || ((data.reminder || {}).reminderTime) || ((data.reminder || {}).reminder_time) || "",
+                    frequency: ((data.reminder || {}).frequency) || "once"
+                },
+                {
+                    status: "triggered",
+                    dueAt: data.due_at,
+                    note: "到点后已自动推送到对话，并开始 TTS 播报。"
+                }
+            );
+            appendVoiceBubble("agent", data.message);
+            queueVoiceAudio(data.audio_b64);
+            setBadgeById("voice-feed-badge", data.action === "eat_medicine" ? "warn" : "ok", data.action === "eat_medicine" ? "服药提醒" : "提醒中");
+            voiceFeedNote.textContent = data.action === "eat_medicine"
+                ? "提醒任务已到点，服药提醒已经进入对话并开始播报。"
+                : "提醒任务已到点，运行时已经把提醒推送到对话窗口。";
+            return;
+        }
+
+        if (type === "family_broadcast" && (data.display_text || data.message)) {
+            appendVoiceBubble("system", data.display_text || data.message);
+            queueVoiceAudio(data.audio_b64);
+            setBadgeById("voice-feed-badge", "ok", "家属转达");
+            voiceFeedNote.textContent = data.family_user_name
+                ? "刚刚收到来自 " + data.family_user_name + " 的一条转达，并已准备本地播报。"
+                : "刚刚收到一条家属转达，并已准备本地播报。";
+            return;
+        }
+
+        if (type === "medication_followup") {
+            handleMedicationFollowupEvent(data);
+            return;
+        }
+
+        if (type === "reminder_removed") {
+            handleReminderRemovedEvent(data);
+            return;
+        }
+
+        if (type === "emergency_alert" && data.message) {
+            appendVoiceBubble("system", data.message);
+            setBadgeById("voice-feed-badge", "alert", "告警中");
+            voiceFeedNote.textContent = "检测到高优先级风险事件，已推送到前端。";
+            updateFallAlert("active", data);
+            showFallAlertPopup(data);
+            return;
+        }
+
+        if (type === "tool_executed" && data.tool) {
+            if (data.tool === "set_reminder") {
+                upsertReminderQueueItem(data.result || data.args || {}, {
+                    status: "scheduled",
+                    note: "已进入本地提醒队列，时间一到会自动推送到对话与 TTS。"
+                });
+                appendVoiceBubble("tool", buildReminderToolMessage(data.result || {}, data.args || {}));
+                setBadgeById("voice-feed-badge", "ok", "提醒已创建");
+                voiceFeedNote.textContent = "提醒工具创建成功，任务已经进入本地提醒队列。";
+                return;
+            }
+            if (data.tool === "cancel_reminder") {
+                setBadgeById("voice-feed-badge", "ok", "提醒已更新");
+                voiceFeedNote.textContent = "提醒管理操作已经完成，前端会同步刷新列表。";
+                return;
+            }
+            if (data.tool === "list_reminders") {
+                setBadgeById("voice-feed-badge", "ok", "提醒列表");
+                voiceFeedNote.textContent = "本地提醒列表已经查询完成。";
+                return;
+            }
+            if (data.tool === "phone_call") {
+                showPhoneCallPopup(data.result || {}, data.args || {});
+                appendVoiceBubble("tool", buildPhoneCallMessage(data.result || {}, data.args || {}));
+                setBadgeById("voice-feed-badge", "ok", "通话中");
+                voiceFeedNote.textContent = "电话工具已执行，前端正在展示通话提示。";
+                return;
+            }
+            syncDeviceStateFromTool(data.tool, data.args || {}, "语音链路");
+            setBadgeById("voice-feed-badge", "ok", "工具已执行");
+            voiceFeedNote.textContent = "已收到真实工具执行回执：" + describeToolEvent(data.tool, data.args || {});
+            return;
+        }
+
+        if (type === "tool_failed" && data.tool) {
+            const description = describeToolEvent(data.tool, data.args || {});
+            appendVoiceBubble("system", data.message || ("设备动作执行失败：" + description));
+            appendHomeCommandLog("工具执行失败", (data.message || "执行失败") + " · " + description, "alert");
+            setBadgeById("voice-feed-badge", "alert", "执行失败");
+            voiceFeedNote.textContent = data.message || ("工具执行失败：" + description);
+            homeSyncNote.textContent = "实时工具执行失败，页面没有强行切换按钮状态。";
+            homeSyncBadge.className = "badge alert";
+            homeSyncBadge.textContent = "执行失败";
+            return;
+        }
+
+        if (type === "runtime_status" && data.message) {
+            appendVoiceBubble("system", data.message);
+            setBadgeById("voice-feed-badge", "warn", "已连接");
+            voiceFeedNote.textContent = data.message;
+        }
+    }
+
+    function connectRuntimeStream() {
+        if (runtimeEventSource) {
+            runtimeEventSource.close();
+            runtimeEventSource = null;
+        }
+        const source = new EventSource("/proxy/runtime/events/stream");
+        runtimeEventSource = source;
+        setBadgeById("voice-feed-badge", "warn", "连接中");
+
+        source.onopen = () => {
+            setBadgeById("voice-feed-badge", "ok", "已连接");
+            voiceFeedNote.textContent = "实时事件流已连接，等待语音对话和系统回复。";
+            homeSyncBadge.className = "badge warn";
+            homeSyncBadge.textContent = "监听中";
+        };
+
+        source.onmessage = (event) => {
+            try {
+                const envelope = JSON.parse(event.data);
+                runtimeLatestEventId = Math.max(runtimeLatestEventId, envelope.id || 0);
+                handleRuntimePayload(envelope.payload || {});
+            } catch (error) {
+                voiceFeedNote.textContent = "实时事件解析失败，正在等待下一条消息。";
+            }
+        };
+
+        source.onerror = () => {
+            setBadgeById("voice-feed-badge", "warn", "重连中");
+            voiceFeedNote.textContent = "实时事件流暂时断开，页面会自动重连，并用轮询兜底。";
+            try {
+                source.close();
+            } catch (error) {}
+            runtimeEventSource = null;
+            startRuntimePolling();
+            window.setTimeout(connectRuntimeStream, 5000);
+        };
+    }
+
+    async function pollRuntimeEvents() {
+        try {
+            const { response, data } = await probeJson("/proxy/runtime/events/poll?since=" + runtimeLatestEventId + "&limit=50");
+            if (!response.ok || !data || !Array.isArray(data.events)) {
+                return;
+            }
+            data.events.forEach((envelope) => {
+                runtimeLatestEventId = Math.max(runtimeLatestEventId, envelope.id || 0);
+                handleRuntimePayload(envelope.payload || {});
+            });
+        } catch (error) {}
+    }
+
+    function startRuntimePolling() {
+        if (runtimePollTimer) return;
+        runtimePollTimer = window.setInterval(() => {
+            if (!runtimeEventSource) {
+                pollRuntimeEvents();
+            }
+        }, 4000);
+    }
+
+    async function probeJson(url) {
+        const response = await fetch(url, { cache: "no-store" });
+        const contentType = response.headers.get("content-type") || "";
+        let data = null;
+        if (contentType.includes("application/json")) {
+            data = await response.json();
+        } else {
+            data = await response.text();
+        }
+        return { response, data };
+    }
+
+    async function refreshStatus() {
+        const summary = [];
+
+        try {
+            const { response, data } = await probeJson("/actuator/health");
+            if (response.ok && data.status === "UP") {
+                setPill("agent-status-pill", "ok", "UP");
+                document.getElementById("agent-status-text").textContent = "Java 工具网关运行正常，已通过当前前端代理接通。";
+                summary.push("Java 工具网关正常");
+            } else {
+                throw new Error("unexpected");
+            }
+        } catch (error) {
+            setPill("agent-status-pill", "bad", "DOWN");
+            document.getElementById("agent-status-text").textContent = "Java 工具网关当前不可用或未返回健康状态。";
+        }
+
+        try {
+            const { response, data } = await probeJson("/proxy/model-health");
+            if (response.ok) {
+                setPill("model-status-pill", "ok", "UP");
+                document.getElementById("model-status-text").textContent = "Python Agent 服务已通过 8080 代理接通，健康检查返回成功。";
+                summary.push("Python Agent 服务正常");
+            } else {
+                throw new Error("unexpected");
+            }
+        } catch (error) {
+            try {
+                const fallback = await fetch("/proxy/model-health", { cache: "no-store" });
+                if (fallback.ok) {
+                    setPill("model-status-pill", "ok", "UP");
+                    document.getElementById("model-status-text").textContent = "Python Agent 服务可通过当前页面同源代理访问。";
+                    summary.push("Python Agent 服务正常");
+                } else {
+                    throw new Error("fallback");
+                }
+            } catch (fallbackError) {
+                setPill("model-status-pill", "bad", "DOWN");
+                document.getElementById("model-status-text").textContent = "Python Agent 服务当前不可达，需检查 8000 端口。";
+            }
+        }
+
+        try {
+            const response = await fetch("/", { cache: "no-store" });
+            const body = await response.text();
+            if (response.ok && body.includes("兴享智家老人看护智能体")) {
+                setPill("page-status-pill", "ok", "READY");
+                document.getElementById("page-status-text").textContent = "首页已由 8080 成功托管并返回当前页面。";
+                summary.push("首页托管正常");
+            } else {
+                throw new Error("homepage mismatch");
+            }
+        } catch (error) {
+            setPill("page-status-pill", "bad", "FAIL");
+            document.getElementById("page-status-text").textContent = "首页未返回预期页面内容。";
+        }
+
+        document.getElementById("status-summary").textContent =
+            summary.length === 3
+                ? "当前链路完整：Java 工具网关、Python Agent 服务和前端首页均已可用，可用于项目演示。"
+                : "当前链路尚未全部就绪，请根据状态卡片检查具体服务。";
+    }
+
+    tryMjpegStream();
+    updateReminderClock();
+    refreshReminderQueue();
+    refreshCameraRuntime();
+    refreshVoiceStatus();
+    connectRuntimeStream();
+    startRuntimePolling();
+    refreshStatus();
+    if (reminderQueue) {
+        reminderQueue.addEventListener("click", (event) => {
+            const button = event.target.closest(".reminder-remove");
+            if (!button) return;
+            requestDeleteReminder(button.dataset.reminderId || "", button);
+        });
+    }
+    document.querySelectorAll("#home-control-grid .control-card").forEach((card) => {
+        card.addEventListener("click", handleHomeControlClick);
+    });
+    window.setInterval(refreshStatus, 15000);
+    window.setInterval(refreshCameraRuntime, 15000);
+    window.setInterval(refreshVoiceStatus, 15000);
+    window.setInterval(refreshReminderQueue, 30000);
+    window.setInterval(updateReminderClock, 1000);
+</script>
+</body>
+</html>

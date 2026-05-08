@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>运维工具台 - 兴享智家</title>
+    <style>
+        :root {
+            --bg: #f6f8f4;
+            --ink: #1e2a32;
+            --muted: #65737c;
+            --line: #d9e2dc;
+            --panel: #ffffff;
+            --brand: #0f766e;
+            --brand-dark: #115e59;
+            --warn: #b45309;
+            --danger: #b91c1c;
+            --ok: #15803d;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            color: var(--ink);
+            background: linear-gradient(180deg, #f6f8f4 0%, #edf3ef 100%);
+        }
+        .shell { width: min(1280px, calc(100vw - 32px)); margin: 0 auto; padding: 22px 0 48px; }
+        header {
+            display: flex; justify-content: space-between; align-items: center; gap: 16px;
+            padding: 16px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 22px;
+        }
+        h1 { margin: 0; font-size: 24px; }
+        header p { margin: 6px 0 0; color: var(--muted); }
+        a, button {
+            border: 0; border-radius: 6px; padding: 10px 14px; font: inherit; font-weight: 650;
+            color: #fff; background: var(--brand); text-decoration: none; cursor: pointer;
+        }
+        button:hover, a:hover { background: var(--brand-dark); }
+        button.secondary, a.secondary { color: var(--ink); background: #fff; border: 1px solid var(--line); }
+        button.danger { background: var(--danger); }
+        .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; box-shadow: 0 12px 28px rgba(30,42,50,.06); }
+        .wide { grid-column: 1 / -1; }
+        h2 { margin: 0 0 14px; font-size: 17px; }
+        label { display: block; margin: 10px 0 6px; color: var(--muted); font-size: 13px; font-weight: 650; }
+        input, select, textarea {
+            width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px;
+            color: var(--ink); background: #fbfdfb; font: inherit;
+        }
+        textarea { min-height: 88px; resize: vertical; }
+        .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+        pre {
+            min-height: 96px; margin: 14px 0 0; padding: 12px; overflow: auto;
+            border-radius: 6px; background: #10201e; color: #d9fff7; font-size: 12px; line-height: 1.5;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; }
+        th { color: var(--brand-dark); background: #eff8f5; }
+        .status { color: var(--muted); font-size: 13px; margin-left: 8px; }
+        @media (max-width: 820px) { .grid, .row { grid-template-columns: 1fr; } header { align-items: flex-start; flex-direction: column; } }
+    </style>
+</head>
+<body>
+<div class="shell">
+    <header>
+        <div>
+            <h1>运维工具台</h1>
+            <p>项目内模拟联调：浏览器拨号面板、钉钉/飞书家属通知、告警广播、设备动作、管理员 CRUD。</p>
+        </div>
+        <div class="actions">
+            <a class="secondary" href="/index.html">返回主页</a>
+            <a class="secondary" href="/admin.html">管理后台</a>
+        </div>
+    </header>
+
+    <main class="grid">
+        <section class="panel">
+            <h2>天气查询</h2>
+            <div class="row">
+                <div><label>城市</label><input id="weatherCity" value="北京"></div>
+                <div><label>天数</label><input id="weatherDays" type="number" min="1" max="7" value="1"></div>
+            </div>
+            <div class="actions"><button onclick="queryWeather()">查询真实天气</button><span class="status" id="weatherStatus"></span></div>
+            <pre id="weatherOut"></pre>
+        </section>
+
+        <section class="panel" id="familyPanel">
+            <style>
+                #familyPanel .dingtalk-theme { --dt-primary: #0089FF; --dt-bg: #f0f6ff; --dt-border: #d0e3f7; }
+                #familyPanel .feishu-theme { --dt-primary: #3370ff; --dt-bg: #f0f4ff; --dt-border: #d0daf7; }
+                #familyPanel .chat-window {
+                    border-radius: 12px; overflow: hidden; border: 1px solid #e0e0e0;
+                    max-height: 360px; display: flex; flex-direction: column;
+                }
+                #familyPanel .chat-header {
+                    display: flex; align-items: center; gap: 10px;
+                    padding: 12px 16px; color: #fff; font-weight: 600; font-size: 14px;
+                    transition: background 200ms;
+                }
+                #familyPanel .dingtalk-theme .chat-header { background: #0089FF; }
+                #familyPanel .feishu-theme .chat-header { background: #3370ff; }
+                #familyPanel .chat-header-icon {
+                    width: 32px; height: 32px; border-radius: 8px;
+                    background: rgba(255,255,255,0.2); display: flex;
+                    align-items: center; justify-content: center; font-size: 16px;
+                }
+                #familyPanel .chat-header-info { flex: 1; }
+                #familyPanel .chat-header-info .title { font-size: 14px; font-weight: 600; }
+                #familyPanel .chat-header-info .subtitle { font-size: 11px; opacity: 0.8; }
+                #familyPanel .chat-body {
+                    flex: 1; padding: 12px 16px; background: #f5f5f5;
+                    min-height: 160px; max-height: 200px; overflow-y: auto;
+                    display: flex; flex-direction: column; gap: 8px;
+                }
+                #familyPanel .chat-msg {
+                    max-width: 80%; padding: 10px 14px; border-radius: 12px;
+                    font-size: 13px; line-height: 1.5; word-break: break-all;
+                    animation: msgIn 0.3s ease;
+                }
+                @keyframes msgIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+                #familyPanel .chat-msg.received {
+                    background: #fff; border: 1px solid #e8e8e8; align-self: flex-start;
+                    border-bottom-left-radius: 4px;
+                }
+                #familyPanel .chat-msg.sent {
+                    color: #fff; align-self: flex-end; border-bottom-right-radius: 4px;
+                }
+                #familyPanel .dingtalk-theme .chat-msg.sent { background: #0089FF; }
+                #familyPanel .feishu-theme .chat-msg.sent { background: #3370ff; }
+                #familyPanel .chat-msg .msg-time {
+                    font-size: 10px; opacity: 0.6; margin-top: 4px;
+                }
+                #familyPanel .chat-msg .sender-name {
+                    font-size: 11px; font-weight: 600; margin-bottom: 2px;
+                }
+                #familyPanel .chat-footer {
+                    padding: 10px 12px; background: #fff; border-top: 1px solid #e8e8e8;
+                }
+                #familyPanel .chat-input-row {
+                    display: flex; gap: 8px; align-items: flex-end;
+                }
+                #familyPanel .chat-input-row textarea {
+                    flex: 1; min-height: 36px; max-height: 80px; font-size: 13px;
+                    padding: 8px 12px; resize: none;
+                }
+                #familyPanel .chat-input-row button {
+                    min-height: 36px; white-space: nowrap; font-size: 13px;
+                }
+                #familyPanel .provider-tabs {
+                    display: flex; gap: 6px; margin-bottom: 14px;
+                }
+                #familyPanel .provider-tab {
+                    padding: 8px 16px; border-radius: 8px; border: 2px solid transparent;
+                    cursor: pointer; font-weight: 600; font-size: 13px;
+                    background: #fff; transition: 150ms; display: flex;
+                    align-items: center; gap: 6px;
+                }
+                #familyPanel .provider-tab:hover { border-color: #ccc; }
+                #familyPanel .provider-tab.active-dingtalk {
+                    border-color: #0089FF; background: #f0f6ff; color: #0089FF;
+                }
+                #familyPanel .provider-tab.active-feishu {
+                    border-color: #3370ff; background: #f0f4ff; color: #3370ff;
+                }
+                #familyPanel .provider-tab .tab-icon { font-size: 16px; }
+            </style>
+            <h2>家属通知模拟</h2>
+            <div class="provider-tabs">
+                <button class="provider-tab active-dingtalk" id="tabDingtalk" onclick="switchProvider('dingtalk')">
+                    <span class="tab-icon">💬</span> 钉钉
+                </button>
+                <button class="provider-tab" id="tabFeishu" onclick="switchProvider('feishu')">
+                    <span class="tab-icon">🐦</span> 飞书
+                </button>
+            </div>
+            <div id="familyChatWindow" class="chat-window dingtalk-theme">
+                <div class="chat-header">
+                    <div class="chat-header-icon">👨‍⚕️</div>
+                    <div class="chat-header-info">
+                        <div class="title" id="chatHeaderTitle">智能看护助手</div>
+                        <div class="subtitle" id="chatHeaderSubtitle">钉钉机器人 · 在线</div>
+                    </div>
+                </div>
+                <div class="chat-body" id="chatBody">
+                    <div class="chat-msg received">
+                        <div class="sender-name">智能看护助手</div>
+                        系统已就绪，模拟通知将显示在此对话框中。
+                        <div class="msg-time">系统消息</div>
+                    </div>
+                </div>
+                <div class="chat-footer">
+                    <label style="margin:0 0 6px;color:#888;font-size:12px">目标 Target（留空使用后端默认）</label>
+                    <input id="familyTarget" placeholder="留空使用后端默认 target" style="margin-bottom:8px;font-size:13px">
+                    <div class="chat-input-row">
+                        <textarea id="familyMsg" placeholder="输入要发送的消息...">老人今日状态正常，提醒按时吃药。</textarea>
+                        <button onclick="sendFamily()">发送通知</button>
+                    </div>
+                </div>
+            </div>
+            <span class="status" id="familyStatus"></span>
+            <pre id="familyOut"></pre>
+        </section>
+
+        <section class="panel" id="phonePanel">
+            <style>
+                #phonePanel .phone-screen {
+                    background: linear-gradient(180deg, #0a0a0a 0%, #1a1a1a 100%);
+                    border-radius: 28px;
+                    padding: 28px 20px 22px;
+                    color: #fff;
+                    position: relative;
+                    overflow: hidden;
+                    min-height: 320px;
+                }
+                #phonePanel .phone-screen::before {
+                    content: '';
+                    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+                    width: 120px; height: 4px; background: #333; border-radius: 0 0 4px 4px;
+                }
+                #phonePanel .phone-status-bar {
+                    display: flex; justify-content: space-between; align-items: center;
+                    font-size: 12px; color: #888; margin-bottom: 24px; padding: 0 4px;
+                }
+                #phonePanel .call-avatar {
+                    width: 80px; height: 80px; border-radius: 50%;
+                    background: linear-gradient(135deg, #4a90d9, #357abd);
+                    display: flex; align-items: center; justify-content: center;
+                    margin: 0 auto 14px; font-size: 32px; font-weight: 700; color: #fff;
+                    box-shadow: 0 4px 20px rgba(74,144,217,0.3);
+                }
+                #phonePanel .call-name {
+                    text-align: center; font-size: 22px; font-weight: 600; margin-bottom: 4px;
+                }
+                #phonePanel .call-number {
+                    text-align: center; font-size: 14px; color: #888; margin-bottom: 4px;
+                }
+                #phonePanel .call-relation {
+                    text-align: center; font-size: 12px; color: #666; margin-bottom: 20px;
+                }
+                #phonePanel .call-status-text {
+                    text-align: center; font-size: 13px; color: #4a90d9;
+                    margin-bottom: 20px; min-height: 20px;
+                    animation: callPulse 2s ease-in-out infinite;
+                }
+                @keyframes callPulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+                #phonePanel .call-timer {
+                    text-align: center; font-size: 28px; font-weight: 300;
+                    font-variant-numeric: tabular-nums; margin-bottom: 20px;
+                    color: #4cd964; min-height: 36px;
+                }
+                #phonePanel .call-wave {
+                    display: flex; justify-content: center; gap: 3px;
+                    margin-bottom: 18px; height: 32px; align-items: center;
+                }
+                #phonePanel .call-wave span {
+                    width: 3px; background: #4a90d9; border-radius: 2px;
+                    animation: wave 1.2s ease-in-out infinite;
+                }
+                #phonePanel .call-wave span:nth-child(1) { height: 8px; animation-delay: 0s; }
+                #phonePanel .call-wave span:nth-child(2) { height: 16px; animation-delay: 0.1s; }
+                #phonePanel .call-wave span:nth-child(3) { height: 24px; animation-delay: 0.2s; }
+                #phonePanel .call-wave span:nth-child(4) { height: 16px; animation-delay: 0.3s; }
+                #phonePanel .call-wave span:nth-child(5) { height: 8px; animation-delay: 0.4s; }
+                @keyframes wave {
+                    0%,100%{transform:scaleY(1)} 50%{transform:scaleY(0.3)}
+                }
+                #phonePanel .call-actions {
+                    display: flex; justify-content: center; gap: 40px; margin-top: 10px;
+                }
+                #phonePanel .call-action-btn {
+                    width: 64px; height: 64px; border-radius: 50%; border: none;
+                    display: flex; flex-direction: column; align-items: center; justify-content: center;
+                    font-size: 10px; color: #fff; cursor: pointer; transition: 200ms;
+                }
+                #phonePanel .call-action-btn.end {
+                    background: #ff3b30; width: 72px; height: 72px;
+                }
+                #phonePanel .call-action-btn.end:hover { background: #d63029; }
+                #phonePanel .call-action-btn.mute {
+                    background: rgba(255,255,255,0.12);
+                }
+                #phonePanel .call-action-btn.speaker {
+                    background: rgba(255,255,255,0.12);
+                }
+                #phonePanel .call-action-btn .icon { font-size: 22px; margin-bottom: 2px; }
+                #phonePanel .call-action-btn .label { font-size: 10px; opacity: 0.8; }
+                #phonePanel .dial-pad {
+                    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+                    max-width: 220px; margin: 0 auto 16px;
+                }
+                #phonePanel .dial-pad button {
+                    width: 56px; height: 56px; border-radius: 50%;
+                    background: rgba(255,255,255,0.08); border: none;
+                    color: #fff; font-size: 22px; font-weight: 400;
+                    cursor: pointer; justify-self: center; transition: 150ms;
+                }
+                #phonePanel .dial-pad button:hover { background: rgba(255,255,255,0.18); }
+                #phonePanel .dial-pad button.call-green {
+                    background: #4cd964; width: 64px; height: 64px;
+                }
+                #phonePanel .dial-pad button.call-green:hover { background: #3cbf52; }
+                #phonePanel .phone-inputs { margin-bottom: 16px; }
+                #phonePanel .phone-inputs label { color: #999; }
+                #phonePanel .phone-inputs input {
+                    background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.1);
+                    color: #fff;
+                }
+            </style>
+            <h2>模拟拨号</h2>
+            <div id="phoneCallScreen" class="phone-screen" style="display:none">
+                <div class="phone-status-bar"><span>中国移动</span><span>WiFi</span></div>
+                <div class="call-avatar" id="callAvatar">李</div>
+                <div class="call-name" id="callDisplayName">李女士</div>
+                <div class="call-number" id="callDisplayNumber">138 0000 0001</div>
+                <div class="call-relation" id="callDisplayRelation">女儿</div>
+                <div class="call-status-text" id="callStatusText">正在呼叫...</div>
+                <div class="call-timer" id="callTimer"></div>
+                <div class="call-wave" id="callWave" style="display:none">
+                    <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <div class="call-actions">
+                    <button class="call-action-btn mute" onclick="toggleMute()" title="静音">
+                        <span class="icon">🎤</span><span class="label">静音</span>
+                    </button>
+                    <button class="call-action-btn end" onclick="endCall()" title="挂断">
+                        <span class="icon">📵</span><span class="label">挂断</span>
+                    </button>
+                    <button class="call-action-btn speaker" onclick="toggleSpeaker()" title="免提">
+                        <span class="icon">🔊</span><span class="label">免提</span>
+                    </button>
+                </div>
+            </div>
+            <div id="phoneDialView">
+                <div class="phone-inputs">
+                    <div class="row">
+                        <div><label>联系人</label><input id="phoneName" value="李女士"></div>
+                        <div><label>电话</label><input id="phoneNumber" value="13800000001"></div>
+                    </div>
+                    <label>关系</label><input id="phoneRelation" value="daughter">
+                </div>
+                <div class="actions"><button onclick="simulateCall()">开始模拟拨号</button><span class="status" id="phoneStatus"></span></div>
+            </div>
+            <pre id="phoneOut"></pre>
+        </section>
+
+        <section class="panel">
+            <h2>告警广播</h2>
+            <div class="row">
+                <div><label>等级</label><select id="alarmLevel"><option>warning</option><option>critical</option><option>info</option></select></div>
+                <div><label>开关 Entity</label><input id="alarmSwitch" placeholder="switch.alert_light"></div>
+            </div>
+            <label>播报内容</label><textarea id="alarmTts">检测到疑似跌倒，请家属及时确认。</textarea>
+            <label>家属消息</label><textarea id="alarmFamily">系统检测到老人疑似风险事件，请尽快查看。</textarea>
+            <div class="actions"><button onclick="triggerAlarm()">触发告警</button><span class="status" id="alarmStatus"></span></div>
+            <pre id="alarmOut"></pre>
+        </section>
+
+        <section class="panel">
+            <h2>设备动作</h2>
+            <div class="row">
+                <div><label>Domain</label><input id="haDomain" value="light"></div>
+                <div><label>Service</label><input id="haService" value="turn_on"></div>
+            </div>
+            <label>Entity ID</label><input id="haEntity" value="light.living_room">
+            <label>Service Data(JSON)</label><textarea id="haData">{}</textarea>
+            <div class="actions"><button onclick="haAction()">执行设备动作</button><span class="status" id="haStatus"></span></div>
+            <pre id="haOut"></pre>
+        </section>
+
+        <section class="panel wide">
+            <h2>模拟动作流水</h2>
+            <div class="actions">
+                <button class="secondary" onclick="loadSimulationLog()">刷新流水</button>
+                <button class="danger" onclick="clearSimulationLog()">清空流水</button>
+            </div>
+            <div style="overflow:auto;margin-top:14px">
+                <table>
+                    <thead><tr><th>时间</th><th>类型</th><th>对象</th><th>内容</th></tr></thead>
+                    <tbody id="simulationBody"><tr><td colspan="4">暂无流水</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel wide">
+            <h2>项目数据库管理</h2>
+            <div class="row">
+                <div><label>数据表</label><select id="dbTable"></select></div>
+                <div><label>搜索关键词</label><input id="dbSearch" placeholder="输入任意字段内容查询"></div>
+            </div>
+            <div class="actions">
+                <button onclick="loadDbRows(0)">查询</button>
+                <button class="secondary" onclick="loadDbTables()">刷新表</button>
+                <button class="danger" onclick="deleteSelectedDbRows()">删除选中</button>
+                <span class="status" id="dbStatus"></span>
+            </div>
+            <label>新增 / 修改 JSON（字段名使用数据库列名；修改时先点行内“编辑”）</label>
+            <textarea id="dbEditor" placeholder='{"user_id":1,"content":"..."}'></textarea>
+            <div class="actions">
+                <button onclick="createDbRow()">新增记录</button>
+                <button class="secondary" onclick="updateDbRow()">保存修改</button>
+                <span class="status" id="dbEditStatus"></span>
+            </div>
+            <div style="overflow:auto;margin-top:14px">
+                <table id="dbRowsTable">
+                    <thead id="dbRowsHead"><tr><th>等待选择数据表</th></tr></thead>
+                    <tbody id="dbRowsBody"><tr><td>暂无数据</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel wide">
+            <h2>管理员 CRUD</h2>
+            <div class="row">
+                <div><label>用户名</label><input id="adminName" placeholder="admin_user"></div>
+                <div><label>角色</label><select id="adminRole"><option value="admin">admin</option><option value="family">family</option><option value="elderly">elderly</option></select></div>
+            </div>
+            <div class="actions">
+                <button onclick="createUser()">新增用户</button>
+                <button class="secondary" onclick="loadUsers()">刷新列表</button>
+                <span class="status" id="adminStatus"></span>
+            </div>
+            <div style="overflow:auto;margin-top:14px">
+                <table>
+                    <thead><tr><th>ID</th><th>用户名</th><th>角色</th><th>创建时间</th><th>操作</th></tr></thead>
+                    <tbody id="usersBody"><tr><td colspan="5">加载中...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+let userId = 1;
+let dbTables = [];
+let dbCurrent = null;
+let dbEditingId = null;
+let dbRenderedRows = [];
+let currentFamilyProvider = 'dingtalk';
+let callTimerInterval = null;
+let callSeconds = 0;
+/* hidden select for backward compat */
+const _familyProviderEl = document.createElement('select');
+_familyProviderEl.id = 'familyProvider';
+_familyProviderEl.style.display = 'none';
+_familyProviderEl.innerHTML = '<option value="dingtalk">钉钉</option><option value="feishu">飞书</option>';
+document.body.appendChild(_familyProviderEl);
+const familyProvider = _familyProviderEl;
+
+function out(id, data) { document.getElementById(id).textContent = JSON.stringify(data, null, 2); }
+function status(id, text) { document.getElementById(id).textContent = text || ''; }
+
+/* ── Provider Switch (DingTalk / Feishu) ── */
+function switchProvider(provider) {
+    currentFamilyProvider = provider;
+    _familyProviderEl.value = provider;
+    const tabDing = document.getElementById('tabDingtalk');
+    const tabFei = document.getElementById('tabFeishu');
+    const chatWin = document.getElementById('familyChatWindow');
+    const headerTitle = document.getElementById('chatHeaderTitle');
+    const headerSub = document.getElementById('chatHeaderSubtitle');
+    tabDing.className = 'provider-tab' + (provider === 'dingtalk' ? ' active-dingtalk' : '');
+    tabFei.className = 'provider-tab' + (provider === 'feishu' ? ' active-feishu' : '');
+    chatWin.className = 'chat-window ' + (provider === 'dingtalk' ? 'dingtalk-theme' : 'feishu-theme');
+    headerTitle.textContent = '智能看护助手';
+    headerSub.textContent = (provider === 'dingtalk' ? '钉钉' : '飞书') + '机器人 · 在线';
+}
+
+/* ── Phone Call Animation ── */
+function formatPhoneDisplay(num) {
+    const d = num.replace(/\D/g, '');
+    if (d.length === 11) return d.slice(0,3) + ' ' + d.slice(3,7) + ' ' + d.slice(7);
+    return num;
+}
+
+function relationLabel(r) {
+    const map = { daughter: '女儿', son: '儿子', wife: '配偶', husband: '配偶', sister: '姐妹', brother: '兄弟', neighbor: '邻居', friend: '朋友' };
+    return map[r] || r;
+}
+
+function startCallAnimation() {
+    const screen = document.getElementById('phoneCallScreen');
+    const dialView = document.getElementById('phoneDialView');
+    const name = phoneName.value.trim() || '未知';
+    const num = phoneNumber.value.trim();
+    const rel = relationLabel(phoneRelation.value.trim());
+    document.getElementById('callAvatar').textContent = name.charAt(0);
+    document.getElementById('callDisplayName').textContent = name;
+    document.getElementById('callDisplayNumber').textContent = formatPhoneDisplay(num);
+    document.getElementById('callDisplayRelation').textContent = rel;
+    document.getElementById('callStatusText').textContent = '正在呼叫...';
+    document.getElementById('callTimer').textContent = '';
+    document.getElementById('callWave').style.display = 'none';
+    screen.style.display = 'block';
+    dialView.style.display = 'none';
+    callSeconds = 0;
+}
+
+function callConnected() {
+    document.getElementById('callStatusText').textContent = '通话中';
+    document.getElementById('callWave').style.display = 'flex';
+    callTimerInterval = setInterval(() => {
+        callSeconds++;
+        const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+        const s = String(callSeconds % 60).padStart(2, '0');
+        document.getElementById('callTimer').textContent = m + ':' + s;
+    }, 1000);
+}
+
+function endCall() {
+    if (callTimerInterval) { clearInterval(callTimerInterval); callTimerInterval = null; }
+    document.getElementById('phoneCallScreen').style.display = 'none';
+    document.getElementById('phoneDialView').style.display = 'block';
+    document.getElementById('callWave').style.display = 'none';
+}
+
+function toggleMute() {}
+function toggleSpeaker() {}
+
+/* ── Chat Message Helper ── */
+function addChatMessage(text, isSent) {
+    const body = document.getElementById('chatBody');
+    const now = new Date();
+    const timeStr = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+    const msg = document.createElement('div');
+    msg.className = 'chat-msg ' + (isSent ? 'sent' : 'received');
+    if (!isSent) {
+        msg.innerHTML = '<div class="sender-name">智能看护助手</div>';
+    }
+    msg.innerHTML += text + '<div class="msg-time">' + timeStr + '</div>';
+    body.appendChild(msg);
+    body.scrollTop = body.scrollHeight;
+}
+function addSimulationLog(type, target, message, payload = {}) {
+    const rows = JSON.parse(localStorage.getItem('opsSimulationLog') || '[]');
+    rows.unshift({ time: new Date().toLocaleString(), type, target, message, payload });
+    localStorage.setItem('opsSimulationLog', JSON.stringify(rows.slice(0, 80)));
+    loadSimulationLog();
+}
+function loadSimulationLog() {
+    const body = document.getElementById('simulationBody');
+    if (!body) return;
+    const rows = JSON.parse(localStorage.getItem('opsSimulationLog') || '[]');
+    body.innerHTML = rows.map(row => `<tr><td>${row.time}</td><td>${row.type}</td><td>${row.target}</td><td>${row.message}</td></tr>`).join('') || '<tr><td colspan="4">暂无流水</td></tr>';
+}
+function clearSimulationLog() {
+    localStorage.removeItem('opsSimulationLog');
+    loadSimulationLog();
+}
+async function jsonFetch(path, options = {}) {
+    const res = await fetch(path, { headers: {'Content-Type': 'application/json'}, ...options });
+    const text = await res.text();
+    const data = text ? JSON.parse(text) : null;
+    if (!res.ok) throw data || new Error(res.statusText);
+    return data;
+}
+function tool(name, args, source = 'ops_page') {
+    return jsonFetch('/api/agent/tools/execute', {
+        method: 'POST',
+        body: JSON.stringify({
+            requestId: `ops_${Date.now()}_${Math.random().toString(16).slice(2)}`,
+            userId, sessionId: null, source,
+            trigger: { type: 'manual', timestamp: Date.now(), eventId: `ops_${Date.now()}`, priority: 'normal', action: name, payload: args },
+            tool: { name, args },
+            context: { page: 'ops' }
+        })
+    });
+}
+async function run(statusId, outId, fn) {
+    status(statusId, '执行中...');
+    try { const data = await fn(); out(outId, data); status(statusId, '完成'); }
+    catch (e) { out(outId, e); status(statusId, '失败'); }
+}
+function queryWeather() {
+    run('weatherStatus', 'weatherOut', () => tool('query_weather', { city: weatherCity.value.trim(), days: Number(weatherDays.value || 1) }));
+}
+function sendFamily() {
+    const msg = familyMsg.value.trim();
+    if (!msg) return;
+    addChatMessage(msg, true);
+    run('familyStatus', 'familyOut', () => tool('send_family_message', {
+        provider: currentFamilyProvider, target: familyTarget.value.trim(), message: msg
+    }).then(data => {
+        const result = data.result || {};
+        addSimulationLog(result.provider || currentFamilyProvider, result.target || familyTarget.value.trim() || '默认家属', result.message || msg, data);
+        const reply = result.message || '通知已发送';
+        setTimeout(() => addChatMessage('已成功推送至' + (currentFamilyProvider === 'dingtalk' ? '钉钉' : '飞书') + '：' + reply, false), 400);
+        return data;
+    }));
+}
+function simulateCall() {
+    startCallAnimation();
+    run('phoneStatus', 'phoneOut', () => tool('phone_call', {
+        contactName: phoneName.value.trim(), contactPhone: phoneNumber.value.trim(), relationship: phoneRelation.value.trim()
+    }).then(data => {
+        const result = data.result || {};
+        addSimulationLog('browser-call', result.contactName || phoneName.value.trim(), result.message || `正在呼叫 ${phoneNumber.value.trim()}`, data);
+        setTimeout(() => callConnected(), 1500);
+        return data;
+    }).catch(() => { endCall(); }));
+}
+function triggerAlarm() {
+    run('alarmStatus', 'alarmOut', () => tool('trigger_alarm', {
+        level: alarmLevel.value, reason: 'ops_manual_alarm', provider: familyProvider.value,
+        familyTarget: familyTarget.value.trim(), familyMessage: alarmFamily.value.trim(),
+        ttsMessage: alarmTts.value.trim(), ttsEntityId: 'tts.edge_tts', mediaPlayerEntityId: 'media_player.living_room_speaker',
+        switchEntityId: alarmSwitch.value.trim()
+    }).then(data => {
+        addSimulationLog('alarm', alarmLevel.value, alarmFamily.value.trim() || alarmTts.value.trim(), data);
+        return data;
+    }));
+}
+function haAction() {
+    let serviceData = {};
+    try { serviceData = JSON.parse(haData.value || '{}'); } catch { alert('Service Data 不是合法 JSON'); return; }
+    run('haStatus', 'haOut', () => tool('ha_device_action', {
+        domain: haDomain.value.trim(), service: haService.value.trim(), targetEntityId: haEntity.value.trim(), serviceData
+    }));
+}
+async function loadUsers() {
+    const body = document.getElementById('usersBody');
+    try {
+        const users = await jsonFetch('/api/users');
+        if (users.length && !users.some(u => Number(u.id) === Number(userId))) {
+            userId = Number(users[0].id);
+        }
+        body.innerHTML = users.map(u => `<tr><td>${u.id}</td><td>${u.username}</td><td>${u.role}</td><td>${u.createdAt || ''}</td><td><button class="danger" onclick="deleteUser(${u.id})">删除</button></td></tr>`).join('') || '<tr><td colspan="5">暂无用户</td></tr>';
+    } catch (e) { body.innerHTML = '<tr><td colspan="5">加载失败</td></tr>'; }
+}
+async function createUser() {
+    status('adminStatus', '创建中...');
+    try {
+        await jsonFetch('/api/users', { method: 'POST', body: JSON.stringify({ username: adminName.value.trim(), role: adminRole.value }) });
+        adminName.value = '';
+        await loadUsers();
+        status('adminStatus', '已创建');
+    } catch (e) { status('adminStatus', '创建失败'); }
+}
+async function deleteUser(id) {
+    if (!confirm(`删除用户 ${id}?`)) return;
+    await fetch(`/api/users/${id}`, { method: 'DELETE' });
+    loadUsers();
+}
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function currentDbMeta() {
+    const name = dbTable.value;
+    return dbTables.find(t => t.name === name) || null;
+}
+async function loadDbTables() {
+    status('dbStatus', '加载数据表...');
+    try {
+        dbTables = await jsonFetch('/api/db/tables');
+        dbTable.innerHTML = dbTables.map(t => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)} (${t.count})</option>`).join('');
+        status('dbStatus', `已加载 ${dbTables.length} 张表`);
+        if (dbTables.length) await loadDbRows(0);
+    } catch (e) {
+        status('dbStatus', '数据表加载失败');
+    }
+}
+async function loadDbRows(offset = 0) {
+    const table = dbTable.value;
+    if (!table) return;
+    status('dbStatus', '查询中...');
+    dbEditingId = null;
+    try {
+        const q = encodeURIComponent(dbSearch.value.trim());
+        dbCurrent = await jsonFetch(`/api/db/tables/${table}/rows?q=${q}&limit=80&offset=${offset}`);
+        const cols = dbCurrent.columns || [];
+        const pk = dbCurrent.primaryKey || 'id';
+        dbRenderedRows = dbCurrent.rows || [];
+        dbRowsHead.innerHTML = `<tr><th><input type="checkbox" onchange="document.querySelectorAll('.db-row-check').forEach(c=>c.checked=this.checked)"></th><th>操作</th>${cols.map(c => `<th>${escapeHtml(c.name)}</th>`).join('')}</tr>`;
+        dbRowsBody.innerHTML = dbRenderedRows.map((row, index) => {
+            const id = row[pk];
+            return `<tr><td><input class="db-row-check" type="checkbox" value="${escapeHtml(id)}"></td><td><button class="secondary" onclick="editDbRowByIndex(${index})">编辑</button> <button class="danger" onclick="deleteDbRow('${escapeHtml(id)}')">删除</button></td>${cols.map(c => `<td>${escapeHtml(row[c.name])}</td>`).join('')}</tr>`;
+        }).join('') || `<tr><td colspan="${cols.length + 2}">没有查到记录</td></tr>`;
+        status('dbStatus', `共 ${dbCurrent.total} 条，当前显示 ${(dbCurrent.rows || []).length} 条`);
+    } catch (e) {
+        status('dbStatus', '查询失败');
+    }
+}
+function editDbRowByIndex(index) {
+    editDbRow(dbRenderedRows[index] || {});
+}
+function editDbRow(row) {
+    const meta = currentDbMeta();
+    const pk = (meta && meta.primaryKey) || (dbCurrent && dbCurrent.primaryKey) || 'id';
+    dbEditingId = row[pk];
+    const copy = { ...row };
+    delete copy[pk];
+    dbEditor.value = JSON.stringify(copy, null, 2);
+    status('dbEditStatus', `正在编辑 ${dbTable.value}.${pk}=${dbEditingId}`);
+}
+function dbEditorPayload() {
+    const raw = dbEditor.value.trim();
+    if (!raw) throw new Error('JSON 不能为空');
+    return JSON.parse(raw);
+}
+async function createDbRow() {
+    status('dbEditStatus', '新增中...');
+    try {
+        await jsonFetch(`/api/db/tables/${dbTable.value}/rows`, { method: 'POST', body: JSON.stringify(dbEditorPayload()) });
+        dbEditor.value = '';
+        status('dbEditStatus', '已新增');
+        await loadDbRows(0);
+    } catch (e) {
+        status('dbEditStatus', '新增失败：' + (e.message || e.error || '请检查 JSON'));
+    }
+}
+async function updateDbRow() {
+    if (dbEditingId == null) {
+        status('dbEditStatus', '先点某一行的编辑');
+        return;
+    }
+    status('dbEditStatus', '保存中...');
+    try {
+        await jsonFetch(`/api/db/tables/${dbTable.value}/rows/${encodeURIComponent(dbEditingId)}`, { method: 'PUT', body: JSON.stringify(dbEditorPayload()) });
+        status('dbEditStatus', '已保存');
+        await loadDbRows(0);
+    } catch (e) {
+        status('dbEditStatus', '保存失败：' + (e.message || e.error || '请检查 JSON'));
+    }
+}
+async function deleteDbRow(id) {
+    if (!confirm(`确定删除 ${dbTable.value} 的记录 ${id}？`)) return;
+    status('dbStatus', '删除中...');
+    await jsonFetch(`/api/db/tables/${dbTable.value}/rows/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await loadDbRows(0);
+}
+async function deleteSelectedDbRows() {
+    const ids = Array.from(document.querySelectorAll('.db-row-check:checked')).map(el => el.value);
+    if (!ids.length) {
+        status('dbStatus', '先勾选要删除的记录');
+        return;
+    }
+    if (!confirm(`确定删除 ${dbTable.value} 中选中的 ${ids.length} 条记录？`)) return;
+    status('dbStatus', '批量删除中...');
+    await jsonFetch(`/api/db/tables/${dbTable.value}/bulk-delete`, { method: 'POST', body: JSON.stringify({ ids }) });
+    await loadDbRows(0);
+}
+dbTable.addEventListener('change', () => loadDbRows(0));
+dbSearch.addEventListener('keydown', event => { if (event.key === 'Enter') loadDbRows(0); });
+loadUsers();
+loadSimulationLog();
+loadDbTables();
+</script>
+</body>
+</html>
